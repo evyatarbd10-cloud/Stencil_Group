@@ -345,8 +345,8 @@ const uploadBox = $("#uploadBox");
 ["dragleave", "drop"].forEach((ev) => uploadBox.addEventListener(ev, () => uploadBox.classList.remove("is-drag")));
 uploadBox.addEventListener("drop", (e) => { e.preventDefault(); setCustomFile(e.dataTransfer.files[0]); });
 
-/* שליחה: בטלפון – שיתוף ישיר לוואטסאפ עם התמונה; במחשב – פתיחת וואטסאפ והתמונה מצורפת ידנית */
-$("#customForm").addEventListener("submit", async (e) => {
+/* שליחה: פתיחת שיחה ישירה בוואטסאפ עם ההודעה; את התמונה הלקוח מצרף בצ'אט */
+$("#customForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const { file, size, team } = customState;
   if (!file) { toast("צרפו תמונה לעיצוב 📷"); return uploadBox.scrollIntoView({ block: "center" }); }
@@ -357,15 +357,11 @@ $("#customForm").addEventListener("submit", async (e) => {
     `גודל: ${size}`,
     `מחיר: ${money(CONFIG.customPrice)}`,
     notes ? `הערות: ${notes}` : null,
-    "", "📷 התמונה מצורפת",
+    "", "📷 מצרף/ת תמונה:",
   ].filter((line) => line !== null).join("\n");
 
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text: msg }); return; }
-    catch (err) { if (err.name === "AbortError") return; }
-  }
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
-  toast("נפתח וואטסאפ – צרפו שם את התמונה 📎");
+  toast("נפתחה שיחה בוואטסאפ – צרפו שם את התמונה 📎", 4000);
 });
 $("#customPrice").textContent = money(CONFIG.customPrice);
 
@@ -487,12 +483,12 @@ $("#checkout").addEventListener("click", () => {
    כללי
    ========================================================= */
 let toastTimer;
-function toast(text) {
+function toast(text, ms = 2200) {
   const el = $("#toast");
   el.textContent = text;
   el.classList.add("is-show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("is-show"), 2200);
+  toastTimer = setTimeout(() => el.classList.remove("is-show"), ms);
 }
 
 /* תפריט מובייל */
