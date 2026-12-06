@@ -347,6 +347,7 @@ a.card__media:hover .card__more, a.card__media:focus-visible .card__more { opaci
   .section { padding: 56px 0; }
   .toolbar { flex-direction: column; align-items: stretch; }
   .search { max-width: none; flex: none; }
+  .chip { padding: 8px 13px; font-size: .88rem; }
   .toast { bottom: auto; top: 12px; transform: translate(-50%, -160%); }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .card__media { padding: 12px; }

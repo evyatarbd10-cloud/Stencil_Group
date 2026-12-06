@@ -110,7 +110,6 @@ function stencilSVG(team) {
    ========================================================= */
 const FAN_DESIGNS = [
   { id: "ultras", name: "סמל ארגון האוהדים", desc: "מגן משושה עם כיתוב ULTRAS – קלאסיקה ליציע." },
-  { id: "banner", name: "כרזת יציע",          desc: "כרזה רחבה עם כוכבים – מושלמת לבד ולבאנרים." },
   { id: "flag",   name: "דגל אוהדים",          desc: "דגל מתנופף עם קיצור הקבוצה – לקיר או לחולצה." },
   { id: "graffiti", name: "גרפיטי שם הקבוצה",   desc: "שם הקבוצה בכתב רחוב עם טפטופי צבע." },
 ];
@@ -137,13 +136,6 @@ function fanSVG(team, design, uid = `${team.id}-${design}`) {
         <text x="100" y="128" ${TXT} font-size="34" fill="#fff">${team.short}</text>
         <rect x="98" y="0" width="4" height="30" fill="#000"/><rect x="98" y="170" width="4" height="30" fill="#000"/>`,
         `<path d="M100 22l70 40v76l-70 40-70-40V62z"/>`);
-    case "banner":
-      return svgWrap(team, uid, label, `
-        <text x="100" y="114" ${TXT} font-size="34" fill="#000" letter-spacing="2">${team.short}</text>
-        <path d="M38 100l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z" fill="#000"/>
-        <path d="M162 100l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z" fill="#000"/>
-        <rect x="0" y="66" width="200" height="4" fill="#000"/><rect x="0" y="146" width="200" height="4" fill="#000"/>`,
-        `<rect x="14" y="56" width="172" height="104" rx="8"/>`);
     case "flag":
       return svgWrap(team, uid, label, `
         <text x="112" y="104" ${TXT} font-size="30" fill="#000" transform="rotate(-6 112 100)">${team.short}</text>
@@ -182,7 +174,7 @@ try { cart = JSON.parse(localStorage.getItem("stencil-cart")) || []; } catch { c
 cart = cart.filter((i) => teamById(i.id)).map((i) => ({ design: "crest", ...i }));
 const saveCart = () => localStorage.setItem("stencil-cart", JSON.stringify(cart));
 
-const filters = { league: "all", q: "" };
+const filters = { league: "all", type: "all", q: "" };
 
 /* =========================================================
    כרטיס מוצר (משמש גם בחנות וגם בדף קבוצה)
@@ -196,20 +188,20 @@ function sizesHTML() {
   </div>`;
 }
 
-function cardHTML(t, design, i = 0) {
+function cardHTML(t, design, i = 0, { showTeam = false } = {}) {
   const isCrest = design === "crest";
   const fan = FAN_DESIGNS.find((d) => d.id === design);
   return `
     <article class="card" data-id="${t.id}" data-design="${design}" style="animation-delay:${i * 40}ms">
-      ${isCrest ? `<a class="card__media" href="#team/${t.id}" aria-label="לכל השבלונות של ${t.name}">` : `<div class="card__media">`}
+      ${isCrest || showTeam ? `<a class="card__media" href="#team/${t.id}" aria-label="לכל השבלונות של ${t.name}">` : `<div class="card__media">`}
         ${isCrest && t.tag ? `<span class="card__tag">${t.tag}</span>` : ""}
         ${productSVG(t, design)}
-        ${isCrest ? `<span class="card__more">לכל השבלונות ←</span>` : ""}
-      ${isCrest ? "</a>" : "</div>"}
+        ${isCrest || showTeam ? `<span class="card__more">לכל השבלונות ←</span>` : ""}
+      ${isCrest || showTeam ? "</a>" : "</div>"}
       <div class="card__body">
-        <div class="card__title ${isCrest ? "" : "card__title--stack"}">
-          ${isCrest ? `<h3><a href="#team/${t.id}">${t.name}</a></h3>` : `<h3>${fan.name}</h3>`}
-          <span class="card__city">${isCrest ? `${t.city} · ${LEAGUES[t.league]}` : fan.desc}</span>
+        <div class="card__title ${isCrest || showTeam ? "" : "card__title--stack"}">
+          ${isCrest || showTeam ? `<h3><a href="#team/${t.id}">${t.name}</a></h3>` : `<h3>${fan.name}</h3>`}
+          <span class="card__city">${isCrest ? `${t.city} · ${LEAGUES[t.league]}` : showTeam ? `📣 ${fan.name}` : fan.desc}</span>
         </div>
         ${isCrest ? `<div class="colors" aria-label="צבעי הקבוצה">
           ${t.colors.map((c) => `<span style="background:${c}"></span>`).join("")}
@@ -233,7 +225,9 @@ function renderGrid() {
     (!q || t.name.includes(q) || t.city.includes(q) || t.short.toLowerCase().includes(q))
   );
 
-  $("#grid").innerHTML = list.map((t, i) => cardHTML(t, "crest", i)).join("");
+  const designs = { all: ["crest", ...FAN_DESIGNS.map((d) => d.id)], crest: ["crest"], fans: FAN_DESIGNS.map((d) => d.id) }[filters.type];
+  const items = list.flatMap((t) => designs.map((d) => [t, d]));
+  $("#grid").innerHTML = items.map(([t, d], i) => cardHTML(t, d, Math.min(i, 12), { showTeam: true })).join("");
 
   $("#empty").hidden = list.length > 0;
 }

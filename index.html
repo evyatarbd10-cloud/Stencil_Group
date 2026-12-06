@@ -69,7 +69,7 @@
       <div class="container">
         <div class="section__head">
           <h2>בחרו קבוצה</h2>
-          <p>30 קבוצות מליגת העל והליגה הלאומית · כל שבלונה זמינה ב-3 גדלים.</p>
+          <p>30 קבוצות מליגת העל והליגה הלאומית – סמלים ושבלונות של ארגוני האוהדים · 3 גדלים לכל שבלונה.</p>
         </div>
 
         <div class="toolbar">
@@ -78,6 +78,11 @@
             <input type="search" id="search" placeholder="חיפוש קבוצה או עיר..." aria-label="חיפוש" />
           </div>
           <div class="filters">
+          <div class="chips" data-filter="type" aria-label="סינון לפי סוג שבלונה">
+            <button class="chip is-active" data-type="all">כל השבלונות</button>
+            <button class="chip" data-type="crest">סמלי קבוצות</button>
+            <button class="chip" data-type="fans">📣 ארגוני אוהדים</button>
+          </div>
           <div class="chips chips--league" data-filter="league" aria-label="סינון לפי ליגה">
             <button class="chip is-active" data-league="all">כל הליגות</button>
             <button class="chip" data-league="premier">ליגת העל</button>
