@@ -116,7 +116,7 @@ let cart = [];
 try { cart = JSON.parse(localStorage.getItem("stencil-cart")) || []; } catch { cart = []; }
 const saveCart = () => localStorage.setItem("stencil-cart", JSON.stringify(cart));
 
-const filters = { league: "all", region: "all", q: "" };
+const filters = { league: "all", q: "" };
 
 /* =========================================================
    רינדור חנות
@@ -125,7 +125,6 @@ function renderGrid() {
   const q = filters.q.trim().toLowerCase();
   const list = TEAMS.filter((t) =>
     (filters.league === "all" || t.league === filters.league) &&
-    (filters.region === "all" || t.region === filters.region) &&
     (!q || t.name.includes(q) || t.city.includes(q) || t.short.toLowerCase().includes(q))
   );
 
