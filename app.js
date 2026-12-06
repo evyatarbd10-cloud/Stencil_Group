@@ -84,13 +84,15 @@ function stencilSVG(team) {
   const bg = shade(c1);
   const uid = team.id;
   const fs = { star: { size: 24, y: 116 }, diamond: { size: 34, y: 112 } }[team.shape] || { size: 40, y: 114 };
+  // טקסט ארוך (עיצוב אישי) – נמתח לרוחב הצורה
+  const fit = team.short.length > 3 ? `textLength="${team.shape === "star" ? 64 : 104}" lengthAdjust="spacingAndGlyphs"` : "";
   return `
   <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="שבלונה ${team.name}">
     <defs>
       <mask id="m-${uid}">
         <rect width="200" height="200" fill="#fff"/>
         <g fill="#000">${shapePath(team.shape).replace(/<(\w+)/, '<$1 transform="translate(100 100) scale(.78) translate(-100 -100)"')}</g>
-        <text x="100" y="${fs.y}" text-anchor="middle" font-family="Heebo, Arial, sans-serif" font-weight="900" font-size="${fs.size}" fill="#fff" letter-spacing="1">${team.short}</text>
+        <text x="100" y="${fs.y}" text-anchor="middle" font-family="Heebo, Arial, sans-serif" font-weight="900" font-size="${fs.size}" fill="#fff" letter-spacing="1" ${fit}>${team.short}</text>
         <!-- גשרי שבלונה -->
         <g fill="#000">
           <rect x="98" y="0" width="4" height="42"/><rect x="98" y="158" width="4" height="42"/>
@@ -234,6 +236,11 @@ function renderGrid() {
     { id: "symbols", title: "סמלי אוהדים",   designs: FAN_DESIGNS.filter((d) => d.group === "symbols").map((d) => d.id) },
   ].filter((g) => filters.type === "all" || filters.type === g.id);
 
+  const custom = filters.type === "custom";
+  $("#customPanel").hidden = !custom;
+  $("#catalog").hidden = custom;
+  if (custom) { $("#empty").hidden = true; return; }
+
   let total = 0;
   $("#catalog").innerHTML = Object.keys(LEAGUES).map((lg) => {
     const teams = list.filter((t) => t.league === lg);
@@ -288,6 +295,61 @@ $("#search").addEventListener("input", (e) => {
   filters.q = e.target.value;
   renderGrid();
 });
+
+/* =========================================================
+   עיצוב אישי
+   ========================================================= */
+const customState = { shape: "shield", size: CONFIG.sizes[0].id };
+const esc = (str) => str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+$("#cTeam").innerHTML += Object.entries(LEAGUES).map(([lg, name]) =>
+  `<optgroup label="${name}">${TEAMS.filter((t) => t.league === lg).map((t) => `<option value="${t.id}">${t.name}</option>`).join("")}</optgroup>`
+).join("");
+$("#cSize").innerHTML = CONFIG.sizes.map((s, j) =>
+  `<button type="button" class="size ${j === 0 ? "is-active" : ""}" data-size="${s.id}">${s.label}<small>${s.dims}</small></button>`).join("");
+
+function renderCustomPreview() {
+  const text = $("#cText").value.trim() || "FANS";
+  $("#customArt").innerHTML = stencilSVG({
+    id: "custom", name: "עיצוב אישי", short: esc(text),
+    colors: [$("#cColor").value, "#ffffff"], shape: customState.shape,
+  });
+}
+
+$("#cText").addEventListener("input", renderCustomPreview);
+$("#cColor").addEventListener("input", renderCustomPreview);
+$("#cTeam").addEventListener("change", (e) => {
+  const t = teamById(e.target.value);
+  if (t) $("#cColor").value = t.colors[0];
+  renderCustomPreview();
+});
+$("#cShape").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("#cShape button").forEach((x) => x.classList.toggle("is-active", x === b));
+  customState.shape = b.dataset.shape;
+  renderCustomPreview();
+});
+$("#cSize").addEventListener("click", (e) => {
+  const b = e.target.closest(".size"); if (!b) return;
+  $$("#cSize .size").forEach((x) => x.classList.toggle("is-active", x === b));
+  customState.size = b.dataset.size;
+});
+$("#customForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const team = teamById($("#cTeam").value);
+  const shapes = { shield: "מגן", circle: "עיגול", star: "כוכב", diamond: "יהלום" };
+  const msg = [
+    "היי! אשמח להזמין שבלונה בעיצוב אישי ✏️", "",
+    `טקסט: ${$("#cText").value.trim()}`,
+    `קבוצה: ${team ? team.name : "ללא"}`,
+    `צבע: ${$("#cColor").value}`,
+    `צורה: ${shapes[customState.shape]}`,
+    `גודל: ${customState.size}`,
+    $("#cNotes").value.trim() ? `הערות: ${$("#cNotes").value.trim()}` : null,
+  ].filter((line) => line !== null).join("\n");
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+});
+renderCustomPreview();
 
 /* =========================================================
    עגלה

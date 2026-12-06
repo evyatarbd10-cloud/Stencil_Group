@@ -89,6 +89,7 @@
             <button class="chip" data-type="crest">סמלי קבוצות</button>
             <button class="chip" data-type="orgs">📣 ארגוני אוהדים</button>
             <button class="chip" data-type="symbols">🚩 סמלי אוהדים</button>
+            <button class="chip chip--custom" data-type="custom">✏️ עיצוב אישי</button>
           </div>
           <div class="chips chips--league" data-filter="league" aria-label="סינון לפי ליגה">
             <button class="chip is-active" data-league="all">כל הליגות</button>
@@ -99,6 +100,59 @@
         </div>
 
         <div id="catalog"></div>
+
+        <!-- עיצוב אישי -->
+        <div class="custom" id="customPanel" hidden>
+          <div class="custom__preview">
+            <div class="custom__art" id="customArt"></div>
+            <p class="muted">תצוגה מקדימה להמחשה בלבד – המעצב שלנו יכין את הגרסה הסופית.</p>
+          </div>
+          <form class="custom__form" id="customForm">
+            <h3>✏️ עיצוב אישי</h3>
+            <p class="muted">שם, מספר, שם ארגון או תאריך – תכתבו ונכין לכם שבלונה משלכם.</p>
+
+            <label class="field">
+              <span>טקסט על השבלונה</span>
+              <input type="text" id="cText" maxlength="10" placeholder="לדוגמה: COHEN 10" value="FANS" required />
+            </label>
+
+            <label class="field">
+              <span>קבוצה (לצבעים)</span>
+              <select id="cTeam">
+                <option value="">ללא קבוצה</option>
+              </select>
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>צבע</span>
+                <input type="color" id="cColor" value="#facc15" />
+              </label>
+              <div class="field">
+                <span>צורה</span>
+                <div class="shape-pick" id="cShape">
+                  <button type="button" class="is-active" data-shape="shield" aria-label="מגן">🛡️</button>
+                  <button type="button" data-shape="circle" aria-label="עיגול">⭕</button>
+                  <button type="button" data-shape="star" aria-label="כוכב">⭐</button>
+                  <button type="button" data-shape="diamond" aria-label="יהלום">🔶</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <span>גודל</span>
+              <div class="sizes" id="cSize"></div>
+            </div>
+
+            <label class="field">
+              <span>הערות (לא חובה)</span>
+              <textarea id="cNotes" rows="3" placeholder="רעיונות, השראה, מה חשוב לכם... אפשר לצרף תמונה בוואטסאפ"></textarea>
+            </label>
+
+            <button type="submit" class="btn btn--primary btn--block">💬 שליחת בקשה בוואטסאפ</button>
+            <p class="muted small">המחיר ייקבע לפי מורכבות העיצוב – נחזור אליכם עם הצעה.</p>
+          </form>
+        </div>
         <p class="empty" id="empty" hidden>לא נמצאו קבוצות תואמות 🤷‍♂️</p>
       </div>
     </section>
