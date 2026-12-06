@@ -105,6 +105,71 @@ function stencilSVG(team) {
 }
 
 /* =========================================================
+   שבלונות ארגון האוהדים – עיצובים נוספים לכל קבוצה
+   כדי להוסיף/לשנות: לערוך את FAN_DESIGNS
+   ========================================================= */
+const FAN_DESIGNS = [
+  { id: "ultras", name: "סמל ארגון האוהדים", desc: "מגן משושה עם כיתוב ULTRAS – קלאסיקה ליציע." },
+  { id: "banner", name: "כרזת יציע",          desc: "כרזה רחבה עם כוכבים – מושלמת לבד ולבאנרים." },
+  { id: "flag",   name: "דגל אוהדים",          desc: "דגל מתנופף עם קיצור הקבוצה – לקיר או לחולצה." },
+  { id: "graffiti", name: "גרפיטי שם הקבוצה",   desc: "שם הקבוצה בכתב רחוב עם טפטופי צבע." },
+];
+
+function svgWrap(team, uid, label, maskInner, paint) {
+  const ink = team.colors[0];
+  return `
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">
+    <defs><mask id="m-${uid}"><rect width="200" height="200" fill="#fff"/>${maskInner}</mask></defs>
+    <rect width="200" height="200" rx="22" fill="${shade(ink)}"/>
+    <g fill="${ink}" mask="url(#m-${uid})">${paint}</g>
+  </svg>`;
+}
+
+const TXT = 'text-anchor="middle" font-family="Heebo, Arial, sans-serif" font-weight="900"';
+
+function fanSVG(team, design, uid = `${team.id}-${design}`) {
+  const label = `שבלונה ${team.name} – ${(FAN_DESIGNS.find((d) => d.id === design) || {}).name}`;
+  switch (design) {
+    case "ultras":
+      return svgWrap(team, uid, label, `
+        <path d="M100 42l50 29v58l-50 29-50-29V71z" fill="#000"/>
+        <text x="100" y="86" ${TXT} font-size="15" letter-spacing="3" fill="#fff">ULTRAS</text>
+        <text x="100" y="128" ${TXT} font-size="34" fill="#fff">${team.short}</text>
+        <rect x="98" y="0" width="4" height="30" fill="#000"/><rect x="98" y="170" width="4" height="30" fill="#000"/>`,
+        `<path d="M100 22l70 40v76l-70 40-70-40V62z"/>`);
+    case "banner":
+      return svgWrap(team, uid, label, `
+        <text x="100" y="114" ${TXT} font-size="34" fill="#000" letter-spacing="2">${team.short}</text>
+        <path d="M38 100l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z" fill="#000"/>
+        <path d="M162 100l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z" fill="#000"/>
+        <rect x="0" y="66" width="200" height="4" fill="#000"/><rect x="0" y="146" width="200" height="4" fill="#000"/>`,
+        `<rect x="14" y="56" width="172" height="104" rx="8"/>`);
+    case "flag":
+      return svgWrap(team, uid, label, `
+        <text x="112" y="104" ${TXT} font-size="30" fill="#000" transform="rotate(-6 112 100)">${team.short}</text>
+        <rect x="40" y="96" width="4" height="8" fill="#000"/>`,
+        `<rect x="34" y="30" width="8" height="150" rx="4"/>
+         <path d="M42 36c30-14 55 14 85 0s40-6 50 0v80c-10-6-25-14-50 0s-55-14-85 0z"/>`);
+    default: { // graffiti
+      const len = team.name.length;
+      return svgWrap(team, uid, label, `
+        <rect x="0" y="94" width="200" height="2" fill="#000"/>`,
+        `<text x="100" y="110" ${TXT} font-size="${len > 12 ? 30 : 40}" textLength="${Math.min(176, len * 18)}" lengthAdjust="spacingAndGlyphs">${team.name}</text>
+         <path d="M38 104h10v24a5 5 0 0 1-10 0z"/><path d="M96 104h8v38a4 4 0 0 1-8 0z"/><path d="M148 104h9v16a4.5 4.5 0 0 1-9 0z"/>
+         <rect x="14" y="150" width="172" height="5" rx="2.5" opacity=".6"/>
+         <text x="100" y="62" ${TXT} font-size="16" letter-spacing="6" opacity=".7">${team.short}</text>`);
+    }
+  }
+}
+
+/* מוצר = קבוצה + עיצוב ("crest" הוא הסמל הראשי) */
+const teamById = (id) => TEAMS.find((t) => t.id === id);
+const designName = (design) => design === "crest" ? "סמל הקבוצה" : FAN_DESIGNS.find((d) => d.id === design).name;
+const productSVG = (team, design, uid) =>
+  design === "crest" ? stencilSVG({ ...team, id: uid || team.id }) : fanSVG(team, design, uid);
+const productName = (team, design) => design === "crest" ? team.name : `${team.name} – ${designName(design)}`;
+
+/* =========================================================
    מצב (state) + שמירה מקומית
    ========================================================= */
 const $ = (s, el = document) => el.querySelector(s);
@@ -114,9 +179,49 @@ const priceOf = (sizeId) => CONFIG.sizes.find((s) => s.id === sizeId).price;
 
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("stencil-cart")) || []; } catch { cart = []; }
+cart = cart.filter((i) => teamById(i.id)).map((i) => ({ design: "crest", ...i }));
 const saveCart = () => localStorage.setItem("stencil-cart", JSON.stringify(cart));
 
 const filters = { league: "all", q: "" };
+
+/* =========================================================
+   כרטיס מוצר (משמש גם בחנות וגם בדף קבוצה)
+   ========================================================= */
+function sizesHTML() {
+  return `<div class="sizes" role="radiogroup" aria-label="בחירת גודל">
+    ${CONFIG.sizes.map((s, j) => `
+      <button class="size ${j === 0 ? "is-active" : ""}" data-size="${s.id}" role="radio" aria-checked="${j === 0}">
+        ${s.label}<small>${s.dims}</small>
+      </button>`).join("")}
+  </div>`;
+}
+
+function cardHTML(t, design, i = 0) {
+  const isCrest = design === "crest";
+  const fan = FAN_DESIGNS.find((d) => d.id === design);
+  return `
+    <article class="card" data-id="${t.id}" data-design="${design}" style="animation-delay:${i * 40}ms">
+      ${isCrest ? `<a class="card__media" href="#team/${t.id}" aria-label="לכל השבלונות של ${t.name}">` : `<div class="card__media">`}
+        ${isCrest && t.tag ? `<span class="card__tag">${t.tag}</span>` : ""}
+        ${productSVG(t, design)}
+        ${isCrest ? `<span class="card__more">לכל השבלונות ←</span>` : ""}
+      ${isCrest ? "</a>" : "</div>"}
+      <div class="card__body">
+        <div class="card__title ${isCrest ? "" : "card__title--stack"}">
+          ${isCrest ? `<h3><a href="#team/${t.id}">${t.name}</a></h3>` : `<h3>${fan.name}</h3>`}
+          <span class="card__city">${isCrest ? `${t.city} · ${LEAGUES[t.league]}` : fan.desc}</span>
+        </div>
+        ${isCrest ? `<div class="colors" aria-label="צבעי הקבוצה">
+          ${t.colors.map((c) => `<span style="background:${c}"></span>`).join("")}
+        </div>` : ""}
+        ${sizesHTML()}
+        <div class="card__foot">
+          <span class="price">${money(CONFIG.sizes[0].price)}</span>
+          <button class="add-btn">הוספה לעגלה</button>
+        </div>
+      </div>
+    </article>`;
+}
 
 /* =========================================================
    רינדור חנות
@@ -128,38 +233,13 @@ function renderGrid() {
     (!q || t.name.includes(q) || t.city.includes(q) || t.short.toLowerCase().includes(q))
   );
 
-  $("#grid").innerHTML = list.map((t, i) => `
-    <article class="card" data-id="${t.id}" style="animation-delay:${i * 40}ms">
-      <div class="card__media">
-        ${t.tag ? `<span class="card__tag">${t.tag}</span>` : ""}
-        ${stencilSVG(t)}
-      </div>
-      <div class="card__body">
-        <div class="card__title">
-          <h3>${t.name}</h3>
-          <span class="card__city">${t.city} · ${LEAGUES[t.league]}</span>
-        </div>
-        <div class="colors" aria-label="צבעי הקבוצה">
-          ${t.colors.map((c) => `<span style="background:${c}"></span>`).join("")}
-        </div>
-        <div class="sizes" role="radiogroup" aria-label="בחירת גודל">
-          ${CONFIG.sizes.map((s, j) => `
-            <button class="size ${j === 0 ? "is-active" : ""}" data-size="${s.id}" role="radio" aria-checked="${j === 0}">
-              ${s.label}<small>${s.dims}</small>
-            </button>`).join("")}
-        </div>
-        <div class="card__foot">
-          <span class="price">${money(CONFIG.sizes[0].price)}</span>
-          <button class="add-btn">הוספה לעגלה</button>
-        </div>
-      </div>
-    </article>`).join("");
+  $("#grid").innerHTML = list.map((t, i) => cardHTML(t, "crest", i)).join("");
 
   $("#empty").hidden = list.length > 0;
 }
 
-$("#grid").addEventListener("click", (e) => {
-  const card = e.target.closest(".card");
+document.addEventListener("click", (e) => {
+  const card = e.target.closest(".card[data-id]");
   if (!card) return;
 
   const sizeBtn = e.target.closest(".size");
@@ -175,7 +255,7 @@ $("#grid").addEventListener("click", (e) => {
 
   if (e.target.closest(".add-btn")) {
     const size = $(".size.is-active", card).dataset.size;
-    addToCart(card.dataset.id, size);
+    addToCart(card.dataset.id, card.dataset.design, size);
   }
 });
 
@@ -196,13 +276,12 @@ $("#search").addEventListener("input", (e) => {
 /* =========================================================
    עגלה
    ========================================================= */
-function addToCart(id, size) {
-  const item = cart.find((i) => i.id === id && i.size === size);
-  item ? item.qty++ : cart.push({ id, size, qty: 1 });
+function addToCart(id, design, size) {
+  const item = cart.find((i) => i.id === id && i.design === design && i.size === size);
+  item ? item.qty++ : cart.push({ id, design, size, qty: 1 });
   saveCart();
   renderCart();
-  const team = TEAMS.find((t) => t.id === id);
-  toast(`✓ ${team.name} (${size}) נוספה לעגלה`);
+  toast(`✓ ${productName(teamById(id), design)} (${size}) נוספה לעגלה`);
   const badge = $("#cartCount");
   badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump");
 }
@@ -224,12 +303,12 @@ function renderCart() {
     box.innerHTML = `<div class="cart-empty"><div>🛒</div><p>העגלה עדיין ריקה</p><a href="#shop" class="btn btn--ghost" data-close>לחנות</a></div>`;
   } else {
     box.innerHTML = cart.map((i, idx) => {
-      const t = TEAMS.find((x) => x.id === i.id);
+      const t = teamById(i.id);
       return `
       <div class="line" data-idx="${idx}">
-        <div class="line__img">${stencilSVG({ ...t, id: t.id + "-c" + idx })}</div>
+        <div class="line__img">${productSVG(t, i.design, `${t.id}-${i.design}-c${idx}`)}</div>
         <div>
-          <div class="line__name">${t.name}</div>
+          <div class="line__name">${productName(t, i.design)}</div>
           <div class="line__meta">גודל ${i.size} · ${money(priceOf(i.size))}</div>
           <div class="qty">
             <button data-act="inc" aria-label="הוסף">+</button>
@@ -293,8 +372,7 @@ $("#checkout").addEventListener("click", () => {
   if (!cart.length) return;
   const { subtotal, shipping, total } = totals();
   const lines = cart.map((i) => {
-    const t = TEAMS.find((x) => x.id === i.id);
-    return `• ${t.name} – ${i.size} × ${i.qty} = ${money(priceOf(i.size) * i.qty)}`;
+    return `• ${productName(teamById(i.id), i.design)} – ${i.size} × ${i.qty} = ${money(priceOf(i.size) * i.qty)}`;
   });
   const msg = [
     "היי! אשמח להזמין שבלונות 🙌", "",
@@ -331,6 +409,77 @@ $$("#nav a").forEach((a) => a.addEventListener("click", () => {
   $("#nav").classList.remove("is-open");
 }));
 
+/* =========================================================
+   דף קבוצה  (#team/<id>)
+   ========================================================= */
+function renderTeamPage(t) {
+  const others = TEAMS.filter((x) => x.league === t.league && x.id !== t.id);
+  $("#teamPage").innerHTML = `
+    <div class="container">
+      <a href="#shop" class="back-link">→ חזרה לכל הקבוצות</a>
+
+      <div class="team-hero">
+        <div class="team-hero__art">${stencilSVG({ ...t, id: t.id + "-big" })}</div>
+        <div class="team-hero__info card" data-id="${t.id}" data-design="crest">
+          <span class="pill">${LEAGUES[t.league]} · ${t.city}</span>
+          <h1>${t.name}</h1>
+          <p class="muted">שבלונת סמל הקבוצה, חתוכה בלייזר מפוליפרופילן עמיד – לקיר, לחולצה, לדגל או לכרזה.</p>
+          <div class="colors" aria-label="צבעי הקבוצה">
+            ${t.colors.map((c) => `<span style="background:${c}"></span>`).join("")}
+          </div>
+          ${sizesHTML()}
+          <div class="card__foot">
+            <span class="price">${money(CONFIG.sizes[0].price)}</span>
+            <button class="add-btn">הוספה לעגלה</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="fan-section">
+        <div class="section__head">
+          <span class="pill">📣 ארגון האוהדים</span>
+          <h2>עוד שבלונות של ארגון האוהדים</h2>
+          <p>עיצובים ליציע, לכרזות ולקירות – בצבעים של ${t.name}.</p>
+        </div>
+        <div class="grid">${FAN_DESIGNS.map((d, i) => cardHTML(t, d.id, i)).join("")}</div>
+        <div class="custom-cta">
+          <div>
+            <h3>רוצים עיצוב מיוחד לארגון?</h3>
+            <p class="muted">שם הארגון, שיר יציע או תאריך היסטורי – נכין שבלונה בהתאמה אישית.</p>
+          </div>
+          <a class="btn btn--primary" target="_blank" rel="noopener"
+             href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`היי! אשמח לעיצוב אישי לשבלונה של ${t.name} 🙌`)}">💬 לעיצוב אישי</a>
+        </div>
+      </section>
+
+      <section class="fan-section">
+        <div class="section__head"><h2>קבוצות נוספות ב${LEAGUES[t.league]}</h2></div>
+        <div class="team-strip">
+          ${others.map((o) => `<a href="#team/${o.id}" class="team-strip__item">${stencilSVG({ ...o, id: o.id + "-strip" })}<span>${o.name}</span></a>`).join("")}
+        </div>
+      </section>
+    </div>`;
+  document.title = `${t.name} | שבלונות – סטנסיל גרופ`;
+}
+
+const HOME_TITLE = document.title;
+function route() {
+  const m = location.hash.match(/^#team\/(\w+)/);
+  const team = m && teamById(m[1]);
+  $("#home").hidden = !!team;
+  $("#teamPage").hidden = !team;
+  closeCart();
+  if (team) {
+    renderTeamPage(team);
+    window.scrollTo(0, 0);
+  } else {
+    document.title = HOME_TITLE;
+    const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", route);
+
 /* כרטיסי ה-Hero */
 ["mta", "hbs", "mhf"].forEach((id, i) => {
   const t = TEAMS.find((x) => x.id === id);
@@ -347,3 +496,4 @@ $("#year").textContent = new Date().getFullYear();
 
 renderGrid();
 renderCart();
+route();
