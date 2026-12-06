@@ -214,6 +214,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 .5em; }
 .custom__form { display: grid; gap: 16px; }
 .custom__form h3 { font-size: 1.6rem; margin: 0; }
 .small { font-size: .85rem; text-align: center; }
+.custom__price { padding-top: 4px; border-top: 1px solid var(--line); flex-direction: row !important; align-items: center !important; font-weight: 700; }
 .field { display: grid; gap: 6px; }
 .field > span { font-weight: 700; font-size: .9rem; }
 .field input[type=text], .field select, .field textarea {

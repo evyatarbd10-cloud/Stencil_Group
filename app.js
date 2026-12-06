@@ -4,13 +4,14 @@
 const CONFIG = {
   whatsapp: "972500000000", // מספר בפורמט בינלאומי, בלי + ובלי 0 בהתחלה
   freeShippingFrom: 199,
+  customPrice: 110, // מחיר עיצוב אישי
   // סרטוני AI לראש הדף – לשים את הקבצים בתיקיית assets
   heroVideos: ["assets/hero-1.mp4", "assets/hero-2.mp4", "assets/hero-3.mp4"],
   shippingCost: 25,
   sizes: [
-    { id: "A4", label: "A4", dims: "21×30 ס\"מ", price: 39 },
-    { id: "A3", label: "A3", dims: "30×42 ס\"מ", price: 59 },
-    { id: "A2", label: "A2", dims: "42×60 ס\"מ", price: 89 },
+    { id: "A4", label: "A4", dims: "21×30 ס\"מ", price: 90 },
+    { id: "A3", label: "A3", dims: "30×42 ס\"מ", price: 90 },
+    { id: "A2", label: "A2", dims: "42×60 ס\"מ", price: 90 },
   ],
 };
 
@@ -345,10 +346,12 @@ $("#customForm").addEventListener("submit", (e) => {
     `צבע: ${$("#cColor").value}`,
     `צורה: ${shapes[customState.shape]}`,
     `גודל: ${customState.size}`,
+    `מחיר: ${money(CONFIG.customPrice)}`,
     $("#cNotes").value.trim() ? `הערות: ${$("#cNotes").value.trim()}` : null,
   ].filter((line) => line !== null).join("\n");
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
 });
+$("#customPrice").textContent = money(CONFIG.customPrice);
 renderCustomPreview();
 
 /* =========================================================
