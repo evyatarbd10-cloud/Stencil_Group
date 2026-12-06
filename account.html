@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>החשבון שלי | שבלונות זהב</title>
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page-account">
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="שבלונות זהב – דף הבית">
+        <img class="logo__img" src="assets/logo.png" alt="שבלונות זהב" width="52" height="52" />
+        <span class="logo__text">שבלונות<b>זהב</b></span>
+      </a>
+      <a href="index.html#shop" class="btn btn--ghost btn--sm">← לחנות</a>
+    </div>
+  </header>
+
+  <main class="container account">
+    <p class="muted center" id="loading">טוען...</p>
+
+    <!-- כניסה / הרשמה -->
+    <section class="auth" id="authView" hidden>
+      <div class="auth__card">
+        <h1>החשבון שלי</h1>
+        <p class="muted">מעקב אחרי הזמנות, שמירת כתובת למשלוח והזמנה מהירה יותר.</p>
+        <div class="tabs" role="tablist">
+          <button class="tab is-active" data-tab="login" role="tab">התחברות</button>
+          <button class="tab" data-tab="register" role="tab">הרשמה</button>
+        </div>
+
+        <form class="auth__form" id="loginForm" novalidate>
+          <label class="field"><span>טלפון</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+          <label class="field"><span>סיסמה</span><input name="password" type="password" autocomplete="current-password" required /></label>
+          <p class="form-error" hidden></p>
+          <button class="btn btn--primary btn--block" type="submit">התחברות</button>
+          <p class="muted small">שכחתם סיסמה? <a class="wa-help" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a></p>
+        </form>
+
+        <form class="auth__form" id="registerForm" novalidate hidden>
+          <label class="field"><span>שם מלא</span><input name="name" autocomplete="name" required /></label>
+          <label class="field"><span>טלפון</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+          <label class="field"><span>אימייל (לא חובה)</span><input name="email" type="email" autocomplete="email" /></label>
+          <label class="field"><span>סיסמה (לפחות 6 תווים)</span><input name="password" type="password" autocomplete="new-password" minlength="6" required /></label>
+          <p class="form-error" hidden></p>
+          <button class="btn btn--primary btn--block" type="submit">יצירת חשבון</button>
+          <p class="muted small">הזמנות שביצעתם בעבר עם אותו מספר טלפון יופיעו בחשבון.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- אזור אישי -->
+    <section id="accountView" hidden>
+      <div class="account__head">
+        <div>
+          <h1 id="helloName"></h1>
+          <p class="muted" id="helloPhone"></p>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">התנתקות</button>
+      </div>
+
+      <div class="tabs tabs--wide" role="tablist">
+        <button class="tab is-active" data-tab="orders" role="tab">📦 ההזמנות שלי</button>
+        <button class="tab" data-tab="profile" role="tab">👤 פרטים אישיים</button>
+      </div>
+
+      <div id="ordersTab"></div>
+
+      <div id="profileTab" hidden>
+        <div class="account__grid">
+          <form class="panel" id="profileForm" novalidate>
+            <h3>פרטים ומשלוח</h3>
+            <label class="field"><span>שם מלא</span><input name="name" autocomplete="name" required /></label>
+            <label class="field"><span>טלפון</span><input name="phone" disabled /></label>
+            <label class="field"><span>אימייל</span><input name="email" type="email" autocomplete="email" /></label>
+            <label class="field"><span>עיר</span><input name="city" autocomplete="address-level2" /></label>
+            <label class="field"><span>כתובת</span><input name="address" autocomplete="street-address" /></label>
+            <p class="form-error" hidden></p>
+            <button class="btn btn--primary" type="submit">שמירה</button>
+          </form>
+          <form class="panel" id="passwordForm" novalidate>
+            <h3>שינוי סיסמה</h3>
+            <label class="field"><span>סיסמה נוכחית</span><input name="currentPassword" type="password" autocomplete="current-password" required /></label>
+            <label class="field"><span>סיסמה חדשה</span><input name="newPassword" type="password" autocomplete="new-password" minlength="6" required /></label>
+            <p class="form-error" hidden></p>
+            <button class="btn btn--ghost" type="submit">עדכון סיסמה</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- אין שרת -->
+    <section class="auth" id="offlineView" hidden>
+      <div class="auth__card">
+        <h1>החשבון שלי</h1>
+        <p class="muted">אזור הלקוחות זמין רק כשהאתר רץ על השרת (Railway).</p>
+        <a href="index.html" class="btn btn--primary">לחנות</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="catalog.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

@@ -1,57 +1,37 @@
 /* =========================================================
    הגדרות – לעדכן כאן מספר וואטסאפ, מחירים ומשלוח
    ========================================================= */
+const { LEAGUES, TEAMS, FAN_DESIGNS, SIZES, DEFAULTS, ORDER_STATUSES } = CATALOG;
+
 const CONFIG = {
   whatsapp: "972528232304", // מספר בפורמט בינלאומי, בלי + ובלי 0 בהתחלה
-  freeShippingFromItems: 3, // משלוח חינם מכמות זו של שבלונות
-  customPrice: 110, // מחיר עיצוב אישי
   // סרטוני AI לראש הדף – לשים את הקבצים בתיקיית assets
   heroVideos: ["assets/hero-1.mp4", "assets/hero-2.mp4", "assets/hero-3.mp4"],
-  shippingCost: 40,
-  sizes: [
-    { id: "A4", label: "A4", dims: "21×30 ס\"מ", price: 90 },
-    { id: "A3", label: "A3", dims: "30×42 ס\"מ", price: 90 },
-    { id: "A2", label: "A2", dims: "42×60 ס\"מ", price: 90 },
-  ],
+  // מחירים ומשלוח – ברירת מחדל מ-catalog.js, ומתעדכנים מהשרת (עמוד המנהל)
+  ...DEFAULTS,
+  sizes: SIZES.map((s) => ({ ...s, price: DEFAULTS.price })),
 };
 
-const LEAGUES = { premier: "ליגת העל", leumit: "ליגה לאומית" };
+/* =========================================================
+   חיבור לשרת (כשהאתר רץ על Railway). בלי שרת – האתר עובד כרגיל עם הזמנה בוואטסאפ
+   ========================================================= */
+const SERVER = { on: false, settings: null, me: null };
+async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method, credentials: "same-origin",
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => { throw new Error("השרת לא זמין"); });
+  if (!res.ok) throw Object.assign(new Error(data.error || "שגיאה"), { status: res.status });
+  return data;
+}
+const teamHidden = (t) => !!SERVER.settings?.hiddenTeams.includes(t.id);
+const designHidden = (d) => !!SERVER.settings?.hiddenDesigns.includes(d);
+const soldOut = (t, d) => !!SERVER.settings && (SERVER.settings.soldOut.includes(t.id) || SERVER.settings.soldOut.includes(`${t.id}:${d}`));
+const tagOf = (t) => SERVER.settings ? SERVER.settings.tags[t.id] : t.tag;
 
-/* shape: shield | circle | star | diamond — לגיוון העיצובים */
-const TEAMS = [
-  // ליגת העל 2026/27
-  { id: "mta", name: "מכבי תל אביב", short: "MTA", city: "תל אביב", region: "center", league: "premier", colors: ["#f5c400", "#1d3a8a"], shape: "shield", tag: "רב מכר" },
-  { id: "hta", name: "הפועל תל אביב", short: "HTA", city: "תל אביב", region: "center", league: "premier", colors: ["#e30613", "#ffffff"], shape: "circle", tag: "רב מכר" },
-  { id: "mhf", name: "מכבי חיפה", short: "MHF", city: "חיפה", region: "north", league: "premier", colors: ["#00843d", "#ffffff"], shape: "star" },
-  { id: "hbs", name: "הפועל באר שבע", short: "HBS", city: "באר שבע", region: "south", league: "premier", colors: ["#d71920", "#ffffff"], shape: "diamond", tag: "רב מכר" },
-  { id: "bjr", name: "בית\"ר ירושלים", short: "BJR", city: "ירושלים", region: "jerusalem", league: "premier", colors: ["#f6d000", "#111111"], shape: "shield" },
-  { id: "hhf", name: "הפועל חיפה", short: "HHF", city: "חיפה", region: "north", league: "premier", colors: ["#e2231a", "#0b2545"], shape: "circle" },
-  { id: "mnt", name: "מכבי נתניה", short: "MNT", city: "נתניה", region: "center", league: "premier", colors: ["#ffd200", "#000000"], shape: "star" },
-  { id: "bsk", name: "בני סכנין", short: "BSK", city: "סכנין", region: "north", league: "premier", colors: ["#c8102e", "#ffffff"], shape: "diamond" },
-  { id: "hjr", name: "הפועל ירושלים", short: "HJR", city: "ירושלים", region: "jerusalem", league: "premier", colors: ["#d0021b", "#1a1a1a"], shape: "shield" },
-  { id: "iks", name: "עירוני קריית שמונה", short: "IKS", city: "קריית שמונה", region: "north", league: "premier", colors: ["#1565c0", "#ffffff"], shape: "circle" },
-  { id: "hpt", name: "הפועל פתח תקווה", short: "HPT", city: "פתח תקווה", region: "center", league: "premier", colors: ["#0047ab", "#ffffff"], shape: "star" },
-  { id: "mpt", name: "מכבי פתח תקווה", short: "MPT", city: "פתח תקווה", region: "center", league: "premier", colors: ["#1e88e5", "#ffffff"], shape: "diamond", tag: "עלתה ליגה" },
-  { id: "hrg", name: "הפועל רמת גן", short: "HRG", city: "רמת גן", region: "center", league: "premier", colors: ["#e53935", "#ffffff"], shape: "shield", tag: "עלתה ליגה" },
-  { id: "itb", name: "עירוני טבריה", short: "ITB", city: "טבריה", region: "north", league: "premier", colors: ["#0096d6", "#ffffff"], shape: "circle" },
-  // ליגה לאומית 2026/27
-  { id: "bny", name: "בני יהודה תל אביב", short: "BNY", city: "תל אביב", region: "center", league: "leumit", colors: ["#f57c00", "#000000"], shape: "circle" },
-  { id: "fca", name: "מ.ס. אשדוד", short: "FCA", city: "אשדוד", region: "south", league: "leumit", colors: ["#ffcc00", "#c8102e"], shape: "star" },
-  { id: "kfq", name: "כפר קאסם", short: "KFQ", city: "כפר קאסם", region: "center", league: "leumit", colors: ["#2e7d32", "#ffffff"], shape: "diamond" },
-  { id: "kym", name: "קריית ים", short: "KYM", city: "קריית ים", region: "north", league: "leumit", colors: ["#00897b", "#ffffff"], shape: "shield" },
-  { id: "hac", name: "הפועל עכו", short: "HAC", city: "עכו", region: "north", league: "leumit", colors: ["#e53935", "#ffffff"], shape: "circle" },
-  { id: "haf", name: "הפועל עפולה", short: "HAF", city: "עפולה", region: "north", league: "leumit", colors: ["#d32f2f", "#ffffff"], shape: "star" },
-  { id: "hks", name: "הפועל כפר סבא", short: "HKS", city: "כפר סבא", region: "center", league: "leumit", colors: ["#43a047", "#ffffff"], shape: "diamond" },
-  { id: "hkh", name: "הפועל כפר שלם", short: "HKH", city: "תל אביב", region: "center", league: "leumit", colors: ["#c62828", "#ffffff"], shape: "shield" },
-  { id: "hra", name: "הפועל רעננה", short: "HRA", city: "רעננה", region: "center", league: "leumit", colors: ["#e53935", "#ffffff"], shape: "circle" },
-  { id: "hrl", name: "הפועל ראשון לציון", short: "HRL", city: "ראשון לציון", region: "center", league: "leumit", colors: ["#ef5350", "#ffffff"], shape: "star" },
-  { id: "imd", name: "עירוני מודיעין", short: "IMD", city: "מודיעין", region: "center", league: "leumit", colors: ["#29b6f6", "#ffffff"], shape: "diamond" },
-  { id: "man", name: "מכבי אחי נצרת", short: "MAN", city: "נצרת", region: "north", league: "leumit", colors: ["#1e88e5", "#ffffff"], shape: "shield" },
-  { id: "mbr", name: "מכבי בני ריינה", short: "MBR", city: "ריינה", region: "north", league: "leumit", colors: ["#0b8f5f", "#f5c400"], shape: "circle", tag: "ירדה ליגה" },
-  { id: "mhz", name: "מכבי הרצליה", short: "MHZ", city: "הרצליה", region: "center", league: "leumit", colors: ["#fdd835", "#1565c0"], shape: "star" },
-  { id: "mkg", name: "מכבי קריית גת", short: "MKG", city: "קריית גת", region: "south", league: "leumit", colors: ["#fbc02d", "#1565c0"], shape: "diamond" },
-  { id: "mjf", name: "מכבי יפו", short: "MJF", city: "יפו", region: "center", league: "leumit", colors: ["#1976d2", "#ffffff"], shape: "shield" },
-];
+
 
 /* =========================================================
    עיצוב שבלונה כ-SVG (עיצוב מקורי בצבעי הקבוצה)
@@ -113,11 +93,7 @@ function stencilSVG(team) {
    שבלונות ארגון האוהדים – עיצובים נוספים לכל קבוצה
    כדי להוסיף/לשנות: לערוך את FAN_DESIGNS
    ========================================================= */
-const FAN_DESIGNS = [
-  { id: "ultras", group: "orgs", name: "סמל ארגון האוהדים", desc: "מגן משושה עם כיתוב ULTRAS – קלאסיקה ליציע." },
-  { id: "flag",   group: "symbols", name: "דגל אוהדים",          desc: "דגל מתנופף עם קיצור הקבוצה – לקיר או לחולצה." },
-  { id: "graffiti", group: "symbols", name: "גרפיטי שם הקבוצה",   desc: "שם הקבוצה בכתב רחוב עם טפטופי צבע." },
-];
+
 
 function svgWrap(team, uid, label, maskInner, paint) {
   const ink = team.colors[0];
@@ -173,11 +149,19 @@ window.photoFallback = (img) => {
   if (img.src.endsWith(".jpg")) img.src = img.src.replace(/\.jpg$/, ".png");
   else img.remove();
 };
+/* PHOTOS: null = עוד לא ידוע (לא טוענים), Map = רשימה מהשרת, "probe" = בלי שרת – מנסים לטעון */
+let PHOTOS = null;
+function photoTag(team, design) {
+  const base = imageFile(team, design), alt = productName(team, design);
+  if (PHOTOS === "probe")
+    return `<img src="${base}.jpg" alt="${alt}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="photoFallback(this)" />`;
+  const file = PHOTOS && PHOTOS.get(base.split("/").pop());
+  return file ? `<img src="assets/stencils/${file}" alt="${alt}" loading="lazy" onload="this.classList.add('is-loaded')" />` : "";
+}
 const productSVG = (team, design, uid) => `
   <span class="pimg">
     ${drawnSVG(team, design, uid)}
-    <img src="${imageFile(team, design)}.jpg" alt="${productName(team, design)}" loading="lazy"
-         onload="this.classList.add('is-loaded')" onerror="photoFallback(this)" />
+    ${photoTag(team, design)}
   </span>`;
 const productName = (team, design) => design === "crest" ? team.name : `${team.name} – ${designName(design)}`;
 
@@ -187,6 +171,7 @@ const productName = (team, design) => design === "crest" ? team.name : `${team.n
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const money = (n) => `₪${n.toLocaleString("he-IL")}`;
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const priceOf = (sizeId) => CONFIG.sizes.find((s) => s.id === sizeId).price;
 
 let cart = [];
@@ -212,9 +197,9 @@ function cardHTML(t, design, i = 0, { showTeam = false } = {}) {
   const isCrest = design === "crest";
   const fan = FAN_DESIGNS.find((d) => d.id === design);
   return `
-    <article class="card" data-id="${t.id}" data-design="${design}" style="animation-delay:${i * 40}ms">
+    <article class="card ${soldOut(t, design) ? "is-soldout" : ""}" data-id="${t.id}" data-design="${design}" style="animation-delay:${i * 40}ms">
       ${isCrest || showTeam ? `<a class="card__media" href="#team/${t.id}" aria-label="לכל השבלונות של ${t.name}">` : `<div class="card__media">`}
-        ${isCrest && t.tag ? `<span class="card__tag">${t.tag}</span>` : ""}
+        ${soldOut(t, design) ? `<span class="card__tag card__tag--out">אזל מהמלאי</span>` : isCrest && tagOf(t) ? `<span class="card__tag">${tagOf(t)}</span>` : ""}
         ${productSVG(t, design)}
         ${isCrest || showTeam ? `<span class="card__more">לכל השבלונות ←</span>` : ""}
       ${isCrest || showTeam ? "</a>" : "</div>"}
@@ -229,7 +214,7 @@ function cardHTML(t, design, i = 0, { showTeam = false } = {}) {
         ${sizesHTML()}
         <div class="card__foot">
           <span class="price">${money(CONFIG.sizes[0].price)}</span>
-          <button class="add-btn">הוספה לעגלה</button>
+          ${soldOut(t, design) ? `<button class="add-btn" disabled>אזל</button>` : `<button class="add-btn">הוספה לעגלה</button>`}
         </div>
       </div>
     </article>`;
@@ -240,7 +225,7 @@ function cardHTML(t, design, i = 0, { showTeam = false } = {}) {
    ========================================================= */
 function renderGrid() {
   const q = filters.q.trim().toLowerCase();
-  const list = TEAMS.filter((t) =>
+  const list = TEAMS.filter((t) => !teamHidden(t) &&
     (filters.league === "all" || t.league === filters.league) &&
     (!q || t.name.includes(q) || t.city.includes(q) || t.short.toLowerCase().includes(q))
   );
@@ -250,7 +235,8 @@ function renderGrid() {
     { id: "crest",   title: "סמלי הקבוצות",  designs: ["crest"] },
     { id: "orgs",    title: "ארגוני אוהדים", designs: FAN_DESIGNS.filter((d) => d.group === "orgs").map((d) => d.id) },
     { id: "symbols", title: "סמלי אוהדים",   designs: FAN_DESIGNS.filter((d) => d.group === "symbols").map((d) => d.id) },
-  ].filter((g) => filters.type === "all" || filters.type === g.id);
+  ].map((g) => ({ ...g, designs: g.designs.filter((d) => !designHidden(d)) }))
+   .filter((g) => g.designs.length && (filters.type === "all" || filters.type === g.id));
 
   const custom = filters.type === "custom";
   $("#customPanel").hidden = !custom;
@@ -322,6 +308,7 @@ $("#customWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponen
    עגלה
    ========================================================= */
 function addToCart(id, design, size) {
+  if (soldOut(teamById(id), design)) return toast("השבלונה הזו אזלה מהמלאי");
   const item = cart.find((i) => i.id === id && i.design === design && i.size === size);
   item ? item.qty++ : cart.push({ id, design, size, qty: 1 });
   saveCart();
@@ -398,6 +385,7 @@ $("#cartItems").addEventListener("click", (e) => {
 
 /* פתיחה/סגירה של העגלה */
 function openCart() {
+  setDrawerView("cart");
   $("#drawer").classList.add("is-open");
   $("#drawer").setAttribute("aria-hidden", "false");
   $("#overlay").hidden = false;
@@ -414,9 +402,10 @@ $("#cartClose").addEventListener("click", closeCart);
 $("#overlay").addEventListener("click", closeCart);
 document.addEventListener("keydown", (e) => e.key === "Escape" && closeCart());
 
-/* הזמנה בוואטסאפ */
+/* הזמנה: עם שרת – טופס הזמנה שנשמר במערכת; בלי שרת – הודעת וואטסאפ */
 $("#checkout").addEventListener("click", () => {
   if (!cart.length) return;
+  if (SERVER.on) return showCheckout();
   const { subtotal, shipping, total } = totals();
   const lines = cart.map((i) => {
     return `• ${productName(teamById(i.id), i.design)} – ${i.size} × ${i.qty} = ${money(priceOf(i.size) * i.qty)}`;
@@ -431,6 +420,80 @@ $("#checkout").addEventListener("click", () => {
   ].join("\n");
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
 });
+
+/* ---------- טופס הזמנה (מצב שרת) ---------- */
+function setDrawerView(view) {
+  $("#cartItems").hidden = view !== "cart";
+  $(".drawer__foot").hidden = view !== "cart";
+  $("#checkoutView").hidden = view === "cart";
+  $(".drawer__head h3").textContent = { cart: "העגלה שלי", checkout: "פרטים להזמנה", done: "ההזמנה התקבלה" }[view];
+}
+
+function showCheckout() {
+  const me = SERVER.me || {};
+  const { subtotal, shipping, total, count } = totals();
+  $("#checkoutView").innerHTML = `
+    <form class="checkout" id="checkoutForm" novalidate>
+      ${SERVER.me ? `<p class="checkout__hello">👋 היי ${esc(me.name)}, הפרטים שלך מולאו מהחשבון</p>`
+        : `<div class="checkout__login">יש לך חשבון? <a href="account.html?next=checkout">התחברות</a> · או המשיכו כאורחים</div>`}
+      <label class="field"><span>שם מלא</span><input name="name" autocomplete="name" required value="${esc(me.name || "")}" /></label>
+      <label class="field"><span>טלפון</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="${esc(me.phone || "")}" /></label>
+      <label class="field"><span>עיר</span><input name="city" autocomplete="address-level2" required value="${esc(me.city || "")}" /></label>
+      <label class="field"><span>כתובת (רחוב, מספר, דירה)</span><input name="address" autocomplete="street-address" required value="${esc(me.address || "")}" /></label>
+      <label class="field"><span>הערות (לא חובה)</span><textarea name="notes" rows="2"></textarea></label>
+      <div class="checkout__summary">
+        <div class="total-row"><span>${count} שבלונות</span><span>${money(subtotal)}</span></div>
+        <div class="total-row"><span>משלוח</span><span>${shipping ? money(shipping) : "חינם"}</span></div>
+        <div class="total-row total-row--big"><span>סה"כ</span><span>${money(total)}</span></div>
+      </div>
+      <p class="form-error" id="checkoutError" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">אישור הזמנה</button>
+      <button class="link-btn" type="button" id="backToCart">→ חזרה לעגלה</button>
+    </form>`;
+  setDrawerView("checkout");
+  $("#backToCart").addEventListener("click", () => setDrawerView("cart"));
+  $("#checkoutForm").addEventListener("submit", submitOrder);
+}
+
+async function submitOrder(e) {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector("[type=submit]");
+  const data = Object.fromEntries(new FormData(form));
+  btn.disabled = true; btn.textContent = "שולח...";
+  try {
+    const { order } = await api("/api/orders", {
+      method: "POST",
+      body: { ...data, items: cart.map((i) => ({ teamId: i.id, design: i.design, size: i.size, qty: i.qty })) },
+    });
+    cart = []; saveCart(); renderCart();
+    showOrderDone(order);
+  } catch (err) {
+    $("#checkoutError").textContent = err.message;
+    $("#checkoutError").hidden = false;
+    btn.disabled = false; btn.textContent = "אישור הזמנה";
+  }
+}
+
+function showOrderDone(order) {
+  const msg = [
+    `היי! ביצעתי הזמנה באתר 🙌`, `מספר הזמנה: #${order.number}`, "",
+    ...order.items.map((i) => `• ${i.name} – ${i.size} × ${i.qty}`), "",
+    `סה"כ לתשלום: ${money(order.total)}`,
+  ].join("\n");
+  $("#checkoutView").innerHTML = `
+    <div class="order-done">
+      <div class="order-done__icon">✓</div>
+      <h3>תודה, ${esc(order.name)}!</h3>
+      <p>מספר ההזמנה שלך</p>
+      <div class="order-done__num">#${order.number}</div>
+      <p class="muted">סה"כ ${money(order.total)} · נחזור אליך בוואטסאפ לתיאום תשלום ומשלוח.</p>
+      <a class="btn btn--whatsapp btn--block" target="_blank" rel="noopener"
+         href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}">💬 שליחת ההזמנה בוואטסאפ</a>
+      ${SERVER.me ? `<a class="btn btn--ghost btn--block" href="account.html">להזמנות שלי</a>`
+        : `<a class="btn btn--ghost btn--block" href="account.html?register=1&phone=${encodeURIComponent(order.phone)}">פתיחת חשבון למעקב אחרי ההזמנה</a>`}
+    </div>`;
+  setDrawerView("done");
+}
 
 /* =========================================================
    כללי
@@ -460,7 +523,7 @@ $$("#nav a").forEach((a) => a.addEventListener("click", () => {
    דף קבוצה  (#team/<id>)
    ========================================================= */
 function renderTeamPage(t) {
-  const others = TEAMS.filter((x) => x.league === t.league && x.id !== t.id);
+  const others = TEAMS.filter((x) => x.league === t.league && x.id !== t.id && !teamHidden(x));
   $("#teamPage").innerHTML = `
     <div class="container">
       <a href="#shop" class="back-link">→ חזרה לכל הקבוצות</a>
@@ -488,7 +551,7 @@ function renderTeamPage(t) {
           <h2>עוד שבלונות של ארגון האוהדים</h2>
           <p>עיצובים ליציע, לכרזות ולקירות – בצבעים של ${t.name}.</p>
         </div>
-        <div class="grid">${FAN_DESIGNS.map((d, i) => cardHTML(t, d.id, i)).join("")}</div>
+        <div class="grid">${FAN_DESIGNS.filter((d) => !designHidden(d.id)).map((d, i) => cardHTML(t, d.id, i)).join("")}</div>
         <div class="custom-cta">
           <div>
             <h3>רוצים עיצוב מיוחד לארגון?</h3>
@@ -511,7 +574,7 @@ function renderTeamPage(t) {
 const HOME_TITLE = document.title;
 function route() {
   const m = location.hash.match(/^#team\/(\w+)/);
-  const team = m && teamById(m[1]);
+  const team = m && teamById(m[1]) && !teamHidden(teamById(m[1])) ? teamById(m[1]) : null;
   $("#home").hidden = !!team;
   $("#teamPage").hidden = !team;
   closeCart();
@@ -567,3 +630,36 @@ $("#year").textContent = new Date().getFullYear();
 renderGrid();
 renderCart();
 route();
+
+/* טעינת הגדרות מהשרת (מחירים, מלאי) ומצב התחברות */
+async function connectServer() {
+  try {
+    const settings = await api("/api/settings");
+    SERVER.on = true;
+    SERVER.settings = settings;
+    CONFIG.sizes.forEach((s) => (s.price = settings.price));
+    Object.assign(CONFIG, {
+      customPrice: settings.customPrice, shippingCost: settings.shippingCost,
+      freeShippingFromItems: settings.freeShippingFromItems,
+    });
+    try { SERVER.me = (await api("/api/me")).customer; } catch { SERVER.me = null; }
+    const { files } = await api("/api/photos");
+    PHOTOS = new Map(files.map((f) => [f.replace(/\.\w+$/, ""), f]));
+  } catch {
+    // אין שרת (למשל GitHub Pages) – ממשיכים במצב וואטסאפ, ותמונות נטענות בניסיון
+    PHOTOS = "probe";
+    renderGrid(); renderCart(); route();
+    return;
+  }
+  // הסרת פריטים שכבר לא זמינים מהעגלה
+  cart = cart.filter((i) => { const t = teamById(i.id); return !teamHidden(t) && !designHidden(i.design) && !soldOut(t, i.design); });
+  saveCart();
+  const acc = $("#accountLink");
+  acc.hidden = false;
+  if (SERVER.me) { acc.classList.add("is-in"); acc.title = `מחובר/ת: ${SERVER.me.name}`; }
+  $("#customPrice").textContent = money(CONFIG.customPrice);
+  $$(".hero__perks li")[0].textContent = `🚚 משלוח חינם מ-${CONFIG.freeShippingFromItems} שבלונות`;
+  renderGrid(); renderCart(); route();
+  if (new URLSearchParams(location.search).get("checkout") && cart.length) { openCart(); showCheckout(); }
+}
+connectServer();

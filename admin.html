@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ניהול | שבלונות זהב</title>
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page-admin">
+  <!-- כניסת מנהל -->
+  <section class="auth" id="adminLogin" hidden>
+    <form class="auth__card" id="adminLoginForm" novalidate>
+      <img class="logo__img auth__logo" src="assets/logo.png" alt="שבלונות זהב" width="72" height="72" />
+      <h1>כניסת מנהל</h1>
+      <label class="field"><span>סיסמה</span><input name="password" type="password" autocomplete="current-password" required /></label>
+      <p class="form-error" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">כניסה</button>
+      <a class="link-btn" href="index.html">← חזרה לאתר</a>
+    </form>
+  </section>
+
+  <!-- לוח ניהול -->
+  <div class="admin" id="adminApp" hidden>
+    <aside class="admin__side">
+      <a href="index.html" class="logo" target="_blank" rel="noopener">
+        <img class="logo__img" src="assets/logo.png" alt="" width="44" height="44" />
+        <span class="logo__text">ניהול<b>זהב</b></span>
+      </a>
+      <nav class="admin__nav" id="adminNav">
+        <button class="is-active" data-view="dashboard">📊 <span>דשבורד</span></button>
+        <button data-view="orders">📦 <span>הזמנות</span> <em class="nav-badge" id="openBadge" hidden></em></button>
+        <button data-view="customers">👥 <span>לקוחות</span></button>
+        <button data-view="products">🏷️ <span>מוצרים ומחירים</span></button>
+      </nav>
+      <button class="link-btn admin__logout" id="adminLogout">התנתקות</button>
+    </aside>
+
+    <main class="admin__main">
+      <!-- דשבורד -->
+      <section data-panel="dashboard">
+        <div class="admin__head"><h1>דשבורד מכירות</h1><button class="btn btn--ghost btn--sm" data-refresh>↻ רענון</button></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="admin__grid">
+          <div class="panel panel--wide">
+            <h3>הכנסות – 30 הימים האחרונים</h3>
+            <div class="bars" id="dayChart"></div>
+            <details class="table-view"><summary>הצגה כטבלה</summary><div id="dayTable"></div></details>
+          </div>
+          <div class="panel">
+            <h3>הקבוצות הנמכרות ביותר</h3>
+            <div id="topTeams"></div>
+          </div>
+          <div class="panel">
+            <h3>הזמנות לפי סטטוס</h3>
+            <div id="statusList"></div>
+          </div>
+          <div class="panel">
+            <h3>לפי סוג שבלונה</h3>
+            <div id="designList"></div>
+          </div>
+          <div class="panel">
+            <h3>לפי גודל</h3>
+            <div id="sizeList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- הזמנות -->
+      <section data-panel="orders" hidden>
+        <div class="admin__head"><h1>הזמנות</h1><button class="btn btn--ghost btn--sm" data-refresh>↻ רענון</button></div>
+        <div class="admin__filters">
+          <div class="search"><input type="search" id="orderSearch" placeholder="חיפוש לפי שם, טלפון או מספר הזמנה..." /></div>
+          <div class="chips" id="statusFilter"></div>
+        </div>
+        <div id="ordersList"></div>
+      </section>
+
+      <!-- לקוחות -->
+      <section data-panel="customers" hidden>
+        <div class="admin__head"><h1>לקוחות</h1><button class="btn btn--ghost btn--sm" data-refresh>↻ רענון</button></div>
+        <div class="admin__filters">
+          <div class="search"><input type="search" id="customerSearch" placeholder="חיפוש לפי שם, טלפון או עיר..." /></div>
+        </div>
+        <div class="table-wrap" id="customersTable"></div>
+      </section>
+
+      <!-- מוצרים ומחירים -->
+      <section data-panel="products" hidden>
+        <div class="admin__head"><h1>מוצרים ומחירים</h1></div>
+        <form id="settingsForm" novalidate>
+          <div class="panel">
+            <h3>מחירים ומשלוח</h3>
+            <div class="settings-grid">
+              <label class="field"><span>מחיר שבלונה (₪)</span><input name="price" type="number" min="0" required /></label>
+              <label class="field"><span>מחיר עיצוב אישי (₪)</span><input name="customPrice" type="number" min="0" required /></label>
+              <label class="field"><span>משלוח רגיל (₪)</span><input name="shippingCost" type="number" min="0" required /></label>
+              <label class="field"><span>משלוח חינם מכמות של</span><input name="freeShippingFromItems" type="number" min="1" required /></label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>עיצובי אוהדים</h3>
+            <p class="muted">עיצוב כבוי לא מוצג באתר לאף קבוצה.</p>
+            <div class="toggle-row" id="designToggles"></div>
+          </div>
+
+          <div class="panel">
+            <h3>קבוצות ומלאי</h3>
+            <p class="muted">"מוצג" – האם הקבוצה מופיעה באתר. סימון "אזל" על שבלונה מונע הזמנה שלה. תגית מופיעה על כרטיס הסמל (למשל "רב מכר").</p>
+            <div class="table-wrap" id="teamsTable"></div>
+          </div>
+
+          <div class="save-bar">
+            <p class="form-error" hidden></p>
+            <button class="btn btn--primary" type="submit">💾 שמירת שינויים</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="chart-tip" id="chartTip" hidden></div>
+
+  <script src="catalog.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
