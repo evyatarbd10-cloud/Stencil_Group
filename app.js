@@ -12,22 +12,42 @@ const CONFIG = {
   ],
 };
 
+const LEAGUES = { premier: "ליגת העל", leumit: "ליגה לאומית" };
+
 /* shape: shield | circle | star | diamond — לגיוון העיצובים */
 const TEAMS = [
-  { id: "mta",   name: "מכבי תל אביב",        short: "MTA",  city: "תל אביב",     region: "center",    colors: ["#f5c400", "#1d3a8a"], shape: "shield",  tag: "רב מכר" },
-  { id: "hbs",   name: "הפועל באר שבע",        short: "HBS",  city: "באר שבע",     region: "south",     colors: ["#d71920", "#ffffff"], shape: "circle",  tag: "רב מכר" },
-  { id: "mhf",   name: "מכבי חיפה",            short: "MHF",  city: "חיפה",        region: "north",     colors: ["#00843d", "#ffffff"], shape: "shield" },
-  { id: "bjr",   name: "בית\"ר ירושלים",       short: "BJR",  city: "ירושלים",     region: "jerusalem", colors: ["#f6d000", "#111111"], shape: "star",    tag: "חדש" },
-  { id: "hta",   name: "הפועל תל אביב",        short: "HTA",  city: "תל אביב",     region: "center",    colors: ["#e30613", "#ffffff"], shape: "star" },
-  { id: "hhf",   name: "הפועל חיפה",           short: "HHF",  city: "חיפה",        region: "north",     colors: ["#e2231a", "#0b2545"], shape: "diamond" },
-  { id: "mnt",   name: "מכבי נתניה",           short: "MNT",  city: "נתניה",       region: "center",    colors: ["#ffd200", "#000000"], shape: "circle" },
-  { id: "bsk",   name: "בני סכנין",            short: "BSK",  city: "סכנין",       region: "north",     colors: ["#c8102e", "#ffffff"], shape: "shield" },
-  { id: "hjr",   name: "הפועל ירושלים",        short: "HJR",  city: "ירושלים",     region: "jerusalem", colors: ["#d0021b", "#1a1a1a"], shape: "diamond" },
-  { id: "iks",   name: "עירוני קריית שמונה",   short: "IKS",  city: "קריית שמונה", region: "north",     colors: ["#1565c0", "#ffffff"], shape: "circle" },
-  { id: "msa",   name: "מ.ס. אשדוד",           short: "MSA",  city: "אשדוד",       region: "south",     colors: ["#ffcc00", "#c8102e"], shape: "star" },
-  { id: "hpt",   name: "הפועל פתח תקווה",      short: "HPT",  city: "פתח תקווה",   region: "center",    colors: ["#0047ab", "#ffffff"], shape: "shield" },
-  { id: "mbr",   name: "מכבי בני ריינה",       short: "MBR",  city: "ריינה",       region: "north",     colors: ["#0b6e4f", "#f5c400"], shape: "diamond" },
-  { id: "itb",   name: "עירוני טבריה",         short: "ITB",  city: "טבריה",       region: "north",     colors: ["#0096d6", "#ffffff"], shape: "circle" },
+  // ליגת העל 2026/27
+  { id: "mta", name: "מכבי תל אביב", short: "MTA", city: "תל אביב", region: "center", league: "premier", colors: ["#f5c400", "#1d3a8a"], shape: "shield", tag: "רב מכר" },
+  { id: "hta", name: "הפועל תל אביב", short: "HTA", city: "תל אביב", region: "center", league: "premier", colors: ["#e30613", "#ffffff"], shape: "circle", tag: "רב מכר" },
+  { id: "mhf", name: "מכבי חיפה", short: "MHF", city: "חיפה", region: "north", league: "premier", colors: ["#00843d", "#ffffff"], shape: "star" },
+  { id: "hbs", name: "הפועל באר שבע", short: "HBS", city: "באר שבע", region: "south", league: "premier", colors: ["#d71920", "#ffffff"], shape: "diamond", tag: "רב מכר" },
+  { id: "bjr", name: "בית\"ר ירושלים", short: "BJR", city: "ירושלים", region: "jerusalem", league: "premier", colors: ["#f6d000", "#111111"], shape: "shield" },
+  { id: "hhf", name: "הפועל חיפה", short: "HHF", city: "חיפה", region: "north", league: "premier", colors: ["#e2231a", "#0b2545"], shape: "circle" },
+  { id: "mnt", name: "מכבי נתניה", short: "MNT", city: "נתניה", region: "center", league: "premier", colors: ["#ffd200", "#000000"], shape: "star" },
+  { id: "bsk", name: "בני סכנין", short: "BSK", city: "סכנין", region: "north", league: "premier", colors: ["#c8102e", "#ffffff"], shape: "diamond" },
+  { id: "hjr", name: "הפועל ירושלים", short: "HJR", city: "ירושלים", region: "jerusalem", league: "premier", colors: ["#d0021b", "#1a1a1a"], shape: "shield" },
+  { id: "iks", name: "עירוני קריית שמונה", short: "IKS", city: "קריית שמונה", region: "north", league: "premier", colors: ["#1565c0", "#ffffff"], shape: "circle" },
+  { id: "hpt", name: "הפועל פתח תקווה", short: "HPT", city: "פתח תקווה", region: "center", league: "premier", colors: ["#0047ab", "#ffffff"], shape: "star" },
+  { id: "mpt", name: "מכבי פתח תקווה", short: "MPT", city: "פתח תקווה", region: "center", league: "premier", colors: ["#1e88e5", "#ffffff"], shape: "diamond", tag: "עלתה ליגה" },
+  { id: "hrg", name: "הפועל רמת גן", short: "HRG", city: "רמת גן", region: "center", league: "premier", colors: ["#e53935", "#ffffff"], shape: "shield", tag: "עלתה ליגה" },
+  { id: "itb", name: "עירוני טבריה", short: "ITB", city: "טבריה", region: "north", league: "premier", colors: ["#0096d6", "#ffffff"], shape: "circle" },
+  // ליגה לאומית 2026/27
+  { id: "bny", name: "בני יהודה תל אביב", short: "BNY", city: "תל אביב", region: "center", league: "leumit", colors: ["#f57c00", "#000000"], shape: "circle" },
+  { id: "fca", name: "מ.ס. אשדוד", short: "FCA", city: "אשדוד", region: "south", league: "leumit", colors: ["#ffcc00", "#c8102e"], shape: "star" },
+  { id: "kfq", name: "כפר קאסם", short: "KFQ", city: "כפר קאסם", region: "center", league: "leumit", colors: ["#2e7d32", "#ffffff"], shape: "diamond" },
+  { id: "kym", name: "קריית ים", short: "KYM", city: "קריית ים", region: "north", league: "leumit", colors: ["#00897b", "#ffffff"], shape: "shield" },
+  { id: "hac", name: "הפועל עכו", short: "HAC", city: "עכו", region: "north", league: "leumit", colors: ["#e53935", "#ffffff"], shape: "circle" },
+  { id: "haf", name: "הפועל עפולה", short: "HAF", city: "עפולה", region: "north", league: "leumit", colors: ["#d32f2f", "#ffffff"], shape: "star" },
+  { id: "hks", name: "הפועל כפר סבא", short: "HKS", city: "כפר סבא", region: "center", league: "leumit", colors: ["#43a047", "#ffffff"], shape: "diamond" },
+  { id: "hkh", name: "הפועל כפר שלם", short: "HKH", city: "תל אביב", region: "center", league: "leumit", colors: ["#c62828", "#ffffff"], shape: "shield" },
+  { id: "hra", name: "הפועל רעננה", short: "HRA", city: "רעננה", region: "center", league: "leumit", colors: ["#e53935", "#ffffff"], shape: "circle" },
+  { id: "hrl", name: "הפועל ראשון לציון", short: "HRL", city: "ראשון לציון", region: "center", league: "leumit", colors: ["#ef5350", "#ffffff"], shape: "star" },
+  { id: "imd", name: "עירוני מודיעין", short: "IMD", city: "מודיעין", region: "center", league: "leumit", colors: ["#29b6f6", "#ffffff"], shape: "diamond" },
+  { id: "man", name: "מכבי אחי נצרת", short: "MAN", city: "נצרת", region: "north", league: "leumit", colors: ["#1e88e5", "#ffffff"], shape: "shield" },
+  { id: "mbr", name: "מכבי בני ריינה", short: "MBR", city: "ריינה", region: "north", league: "leumit", colors: ["#0b8f5f", "#f5c400"], shape: "circle", tag: "ירדה ליגה" },
+  { id: "mhz", name: "מכבי הרצליה", short: "MHZ", city: "הרצליה", region: "center", league: "leumit", colors: ["#fdd835", "#1565c0"], shape: "star" },
+  { id: "mkg", name: "מכבי קריית גת", short: "MKG", city: "קריית גת", region: "south", league: "leumit", colors: ["#fbc02d", "#1565c0"], shape: "diamond" },
+  { id: "mjf", name: "מכבי יפו", short: "MJF", city: "יפו", region: "center", league: "leumit", colors: ["#1976d2", "#ffffff"], shape: "shield" },
 ];
 
 /* =========================================================
@@ -96,7 +116,7 @@ let cart = [];
 try { cart = JSON.parse(localStorage.getItem("stencil-cart")) || []; } catch { cart = []; }
 const saveCart = () => localStorage.setItem("stencil-cart", JSON.stringify(cart));
 
-const filters = { region: "all", q: "" };
+const filters = { league: "all", region: "all", q: "" };
 
 /* =========================================================
    רינדור חנות
@@ -104,6 +124,7 @@ const filters = { region: "all", q: "" };
 function renderGrid() {
   const q = filters.q.trim().toLowerCase();
   const list = TEAMS.filter((t) =>
+    (filters.league === "all" || t.league === filters.league) &&
     (filters.region === "all" || t.region === filters.region) &&
     (!q || t.name.includes(q) || t.city.includes(q) || t.short.toLowerCase().includes(q))
   );
@@ -117,7 +138,7 @@ function renderGrid() {
       <div class="card__body">
         <div class="card__title">
           <h3>${t.name}</h3>
-          <span class="card__city">${t.city}</span>
+          <span class="card__city">${t.city} · ${LEAGUES[t.league]}</span>
         </div>
         <div class="colors" aria-label="צבעי הקבוצה">
           ${t.colors.map((c) => `<span style="background:${c}"></span>`).join("")}
@@ -159,13 +180,14 @@ $("#grid").addEventListener("click", (e) => {
   }
 });
 
-$("#filters").addEventListener("click", (e) => {
+$$(".chips").forEach((group) => group.addEventListener("click", (e) => {
   const chip = e.target.closest(".chip");
   if (!chip) return;
-  $$(".chip").forEach((c) => c.classList.toggle("is-active", c === chip));
-  filters.region = chip.dataset.region;
+  $$(".chip", group).forEach((c) => c.classList.toggle("is-active", c === chip));
+  const key = group.dataset.filter;
+  filters[key] = chip.dataset[key];
   renderGrid();
-});
+}));
 
 $("#search").addEventListener("input", (e) => {
   filters.q = e.target.value;

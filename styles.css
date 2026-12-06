@@ -142,6 +142,9 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 .5em; }
 }
 .search:focus-within { border-color: var(--ink); }
 .search input { border: 0; outline: 0; background: transparent; font: inherit; padding: 11px 0; width: 100%; color: var(--ink); }
+.filters { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; }
+.toolbar > * { min-width: 0; }
+.chips--league .chip { font-weight: 700; }
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
@@ -172,7 +175,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 .5em; }
 .card__body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
 .card__title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .card__title h3 { font-size: 1.1rem; margin: 0; }
-.card__city { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.card__city { color: var(--muted); font-size: .8rem; white-space: nowrap; }
 .colors { display: flex; gap: 6px; }
 .colors span { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
 .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
