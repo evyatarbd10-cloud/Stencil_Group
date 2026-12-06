@@ -252,7 +252,7 @@ async function loadSettings() {
             <td><span class="dot" style="background:${t.colors[0]}"></span>${esc(t.name)}</td>
             <td><label class="switch"><input type="checkbox" data-visible ${settings.hiddenTeams.includes(t.id) ? "" : "checked"} /><span></span></label></td>
             ${DESIGNS.map((d) => `<td><div class="cell-pair">
-              <input class="pct-input" type="number" min="0" max="90" inputmode="numeric" data-discount="${d.id}" value="${settings.discounts?.[`${t.id}:${d.id}`] || ""}" placeholder="0" aria-label="אחוז הנחה ${d.name}" />
+              <label class="pct"><input class="pct-input" type="number" min="0" max="90" inputmode="numeric" data-discount="${d.id}" value="${settings.discounts?.[`${t.id}:${d.id}`] || ""}" placeholder="0" aria-label="אחוז הנחה ${d.name}" /><span>%</span></label>
               <input type="checkbox" class="check" data-soldout="${d.id}" ${settings.soldOut.includes(`${t.id}:${d.id}`) || settings.soldOut.includes(t.id) ? "checked" : ""} aria-label="אזל ${d.name}" /></div></td>`).join("")}
             <td><input class="tag-input" data-tag maxlength="20" value="${esc(settings.tags[t.id] || "")}" placeholder="—" list="tagSuggestions" /></td>
           </tr>`).join("")}`).join("")}

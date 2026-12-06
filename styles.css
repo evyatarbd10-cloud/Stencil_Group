@@ -637,3 +637,9 @@ a.card__media:hover .card__more, a.card__media:focus-visible .card__more { opaci
 .cell-pair { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .pct-input { font: inherit; width: 58px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; text-align: center; }
 .pct-input:focus, .tag-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pct { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding-inline-end: 6px; }
+.pct .pct-input { border: 0; background: transparent; width: 40px; -moz-appearance: textfield; appearance: textfield; }
+.pct .pct-input::-webkit-outer-spin-button, .pct .pct-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pct span { color: var(--muted); font-size: .85rem; }
+.pct:focus-within { outline: 2px solid var(--accent); }
+.pct .pct-input:focus { outline: none; }
