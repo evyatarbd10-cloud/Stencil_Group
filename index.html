@@ -104,42 +104,13 @@
         <div id="catalog"></div>
 
         <!-- עיצוב אישי -->
-        <div class="custom" id="customPanel" hidden>
-          <div class="custom__preview">
-            <label class="upload" id="uploadBox" for="cFile">
-              <img id="cPreviewImg" alt="התמונה שצורפה" hidden />
-              <span class="upload__empty" id="uploadEmpty">
-                <span class="upload__icon">📷</span>
-                <strong>לחצו לצירוף תמונה</strong>
-                <span class="muted">או גררו לכאן · JPG / PNG</span>
-              </span>
-            </label>
-            <button type="button" class="link-btn" id="cClearImg" hidden>הסרת התמונה ✕</button>
-          </div>
-          <form class="custom__form" id="customForm">
-            <h3>✏️ עיצוב אישי</h3>
-            <p class="muted">צרפו תמונה של מה שתרצו על השבלונה – סמל, ציור, צילום או השראה – ואנחנו נהפוך אותה לשבלונה.</p>
-
-            <div class="field">
-              <span>תמונה</span>
-              <label class="btn btn--ghost btn--block file-btn" for="cFile">📎 <span id="cFileName">בחירת תמונה</span></label>
-              <input type="file" id="cFile" accept="image/*" hidden />
-            </div>
-
-            <div class="field">
-              <span>גודל</span>
-              <div class="sizes" id="cSize"></div>
-            </div>
-
-            <label class="field">
-              <span>הערות (לא חובה)</span>
-              <textarea id="cNotes" rows="3" placeholder="טקסט שתרצו להוסיף, צבעים, מה חשוב לכם..."></textarea>
-            </label>
-
-            <div class="card__foot custom__price"><span>מחיר לעיצוב אישי</span><span class="price" id="customPrice"></span></div>
-            <button type="submit" class="btn btn--primary btn--block">💬 שליחת בקשה בוואטסאפ</button>
-            <p class="muted small">תיפתח שיחה איתנו בוואטסאפ – צרפו שם את התמונה ופרטו את הגודל 📎<br />לאחר מכן נשלח לכם הדמיה לאישור לפני ההכנה.</p>
-          </form>
+        <div class="custom custom--simple" id="customPanel" hidden>
+          <div class="custom__icon">✏️</div>
+          <h3>עיצוב אישי</h3>
+          <p class="muted">שם, מספר, סמל של ארגון, ציור או תמונה – כל רעיון יכול להפוך לשבלונה.<br />שלחו לנו הודעה בוואטסאפ ונתאים לכם עיצוב.</p>
+          <div class="custom__price-tag"><span>מחיר לעיצוב אישי</span><strong id="customPrice"></strong></div>
+          <a class="btn btn--whatsapp btn--lg" id="customWa" target="_blank" rel="noopener">💬 שלחו לנו וואטסאפ</a>
+          <p class="muted small">לאחר מכן נשלח לכם הדמיה לאישור לפני ההכנה.</p>
         </div>
         <p class="empty" id="empty" hidden>לא נמצאו קבוצות תואמות 🤷‍♂️</p>
       </div>

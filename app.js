@@ -315,45 +315,8 @@ $("#search").addEventListener("input", (e) => {
 /* =========================================================
    עיצוב אישי
    ========================================================= */
-const customState = { size: CONFIG.sizes[0].id, file: null, team: null };
-
-$("#cSize").innerHTML = CONFIG.sizes.map((s, j) =>
-  `<button type="button" class="size ${j === 0 ? "is-active" : ""}" data-size="${s.id}">${s.label}<small>${s.dims}</small></button>`).join("");
-$("#cSize").addEventListener("click", (e) => {
-  const b = e.target.closest(".size"); if (!b) return;
-  $$("#cSize .size").forEach((x) => x.classList.toggle("is-active", x === b));
-  customState.size = b.dataset.size;
-});
-
-/* צירוף תמונה */
-function setCustomFile(file) {
-  if (file && !file.type.startsWith("image/")) return toast("אפשר לצרף רק קובץ תמונה");
-  customState.file = file || null;
-  const img = $("#cPreviewImg");
-  if (img.src) URL.revokeObjectURL(img.src);
-  if (file) img.src = URL.createObjectURL(file); else img.removeAttribute("src");
-  img.hidden = !file;
-  $("#uploadEmpty").hidden = !!file;
-  $("#cClearImg").hidden = !file;
-  $("#uploadBox").classList.toggle("has-file", !!file);
-  $("#cFileName").textContent = file ? file.name : "בחירת תמונה";
-}
-$("#cFile").addEventListener("change", (e) => setCustomFile(e.target.files[0]));
-$("#cClearImg").addEventListener("click", () => { $("#cFile").value = ""; setCustomFile(null); });
-const uploadBox = $("#uploadBox");
-["dragenter", "dragover"].forEach((ev) => uploadBox.addEventListener(ev, (e) => { e.preventDefault(); uploadBox.classList.add("is-drag"); }));
-["dragleave", "drop"].forEach((ev) => uploadBox.addEventListener(ev, () => uploadBox.classList.remove("is-drag")));
-uploadBox.addEventListener("drop", (e) => { e.preventDefault(); setCustomFile(e.dataTransfer.files[0]); });
-
-/* שליחה: פתיחת שיחה ישירה בוואטסאפ עם ההודעה; את התמונה הלקוח מצרף בצ'אט */
-$("#customForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!customState.file) { toast("צרפו תמונה לעיצוב 📷"); return uploadBox.scrollIntoView({ block: "center" }); }
-  const msg = "מעוניין בעיצוב אישי";
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
-  toast("נפתחה שיחה בוואטסאפ – צרפו שם את התמונה 📎", 4000);
-});
 $("#customPrice").textContent = money(CONFIG.customPrice);
+$("#customWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("מעוניין בעיצוב אישי")}`;
 
 /* =========================================================
    עגלה
@@ -571,7 +534,6 @@ function openCustom(teamId) {
   $$(".chip", chip.parentElement).forEach((c) => c.classList.toggle("is-active", c === chip));
   filters.type = "custom";
   renderGrid();
-  customState.team = teamById(teamId) || null;
   $("#shop").scrollIntoView();
 }
 
