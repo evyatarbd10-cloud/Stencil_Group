@@ -162,8 +162,23 @@ function fanSVG(team, design, uid = `${team.id}-${design}`) {
 /* מוצר = קבוצה + עיצוב ("crest" הוא הסמל הראשי) */
 const teamById = (id) => TEAMS.find((t) => t.id === id);
 const designName = (design) => design === "crest" ? "סמל הקבוצה" : FAN_DESIGNS.find((d) => d.id === design).name;
-const productSVG = (team, design, uid) =>
+const drawnSVG = (team, design, uid) =>
   design === "crest" ? stencilSVG({ ...team, id: uid || team.id }) : fanSVG(team, design, uid);
+
+/* תמונות אמיתיות: אם קיים קובץ בתיקיית assets/stencils הוא מוצג במקום העיצוב המצויר.
+   שמות קבצים: <מזהה קבוצה>.jpg לסמל (למשל mta.jpg), <מזהה>-<עיצוב>.jpg לאוהדים (mta-ultras.jpg, mta-flag.jpg, mta-graffiti.jpg).
+   אפשר גם .png – האתר מנסה jpg ואחר כך png. */
+const imageFile = (team, design) => `assets/stencils/${design === "crest" ? team.id : `${team.id}-${design}`}`;
+window.photoFallback = (img) => {
+  if (img.src.endsWith(".jpg")) img.src = img.src.replace(/\.jpg$/, ".png");
+  else img.remove();
+};
+const productSVG = (team, design, uid) => `
+  <span class="pimg">
+    ${drawnSVG(team, design, uid)}
+    <img src="${imageFile(team, design)}.jpg" alt="${productName(team, design)}" loading="lazy"
+         onload="this.classList.add('is-loaded')" onerror="photoFallback(this)" />
+  </span>`;
 const productName = (team, design) => design === "crest" ? team.name : `${team.name} – ${designName(design)}`;
 
 /* =========================================================
@@ -502,7 +517,7 @@ function renderTeamPage(t) {
       <a href="#shop" class="back-link">→ חזרה לכל הקבוצות</a>
 
       <div class="team-hero">
-        <div class="team-hero__art">${stencilSVG({ ...t, id: t.id + "-big" })}</div>
+        <div class="team-hero__art">${productSVG(t, "crest", t.id + "-big")}</div>
         <div class="team-hero__info card" data-id="${t.id}" data-design="crest">
           <span class="pill">${LEAGUES[t.league]} · ${t.city}</span>
           <h1>${t.name}</h1>
@@ -538,7 +553,7 @@ function renderTeamPage(t) {
       <section class="fan-section">
         <div class="section__head"><h2>קבוצות נוספות ב${LEAGUES[t.league]}</h2></div>
         <div class="team-strip">
-          ${others.map((o) => `<a href="#team/${o.id}" class="team-strip__item">${stencilSVG({ ...o, id: o.id + "-strip" })}<span>${o.name}</span></a>`).join("")}
+          ${others.map((o) => `<a href="#team/${o.id}" class="team-strip__item">${productSVG(o, "crest", o.id + "-strip")}<span>${o.name}</span></a>`).join("")}
         </div>
       </section>
     </div>`;

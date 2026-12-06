@@ -10,6 +10,42 @@
 
 להציג את סרטון ה-AI: לשים את הקובץ בנתיב `assets/video.mp4`. כל עוד אין קובץ, מוצג מקום שמור עם "בקרוב".
 
+## תמונות של השבלונות
+שמים קבצים בתיקייה `assets/stencils/` לפי השמות בטבלה (jpg או png, רצוי ריבועי). תמונה שקיימת מוצגת אוטומטית במקום העיצוב המצויר – בחנות, בדף הקבוצה ובעגלה. אין צורך לשנות קוד.
+
+| קבוצה | ליגה | סמל | ארגון אוהדים | דגל | גרפיטי |
+|---|---|---|---|---|---|
+| מכבי תל אביב | ליגת העל | `mta.jpg` | `mta-ultras.jpg` | `mta-flag.jpg` | `mta-graffiti.jpg` |
+| הפועל תל אביב | ליגת העל | `hta.jpg` | `hta-ultras.jpg` | `hta-flag.jpg` | `hta-graffiti.jpg` |
+| מכבי חיפה | ליגת העל | `mhf.jpg` | `mhf-ultras.jpg` | `mhf-flag.jpg` | `mhf-graffiti.jpg` |
+| הפועל באר שבע | ליגת העל | `hbs.jpg` | `hbs-ultras.jpg` | `hbs-flag.jpg` | `hbs-graffiti.jpg` |
+| בית"ר ירושלים | ליגת העל | `bjr.jpg` | `bjr-ultras.jpg` | `bjr-flag.jpg` | `bjr-graffiti.jpg` |
+| הפועל חיפה | ליגת העל | `hhf.jpg` | `hhf-ultras.jpg` | `hhf-flag.jpg` | `hhf-graffiti.jpg` |
+| מכבי נתניה | ליגת העל | `mnt.jpg` | `mnt-ultras.jpg` | `mnt-flag.jpg` | `mnt-graffiti.jpg` |
+| בני סכנין | ליגת העל | `bsk.jpg` | `bsk-ultras.jpg` | `bsk-flag.jpg` | `bsk-graffiti.jpg` |
+| הפועל ירושלים | ליגת העל | `hjr.jpg` | `hjr-ultras.jpg` | `hjr-flag.jpg` | `hjr-graffiti.jpg` |
+| עירוני קריית שמונה | ליגת העל | `iks.jpg` | `iks-ultras.jpg` | `iks-flag.jpg` | `iks-graffiti.jpg` |
+| הפועל פתח תקווה | ליגת העל | `hpt.jpg` | `hpt-ultras.jpg` | `hpt-flag.jpg` | `hpt-graffiti.jpg` |
+| מכבי פתח תקווה | ליגת העל | `mpt.jpg` | `mpt-ultras.jpg` | `mpt-flag.jpg` | `mpt-graffiti.jpg` |
+| הפועל רמת גן | ליגת העל | `hrg.jpg` | `hrg-ultras.jpg` | `hrg-flag.jpg` | `hrg-graffiti.jpg` |
+| עירוני טבריה | ליגת העל | `itb.jpg` | `itb-ultras.jpg` | `itb-flag.jpg` | `itb-graffiti.jpg` |
+| בני יהודה תל אביב | לאומית | `bny.jpg` | `bny-ultras.jpg` | `bny-flag.jpg` | `bny-graffiti.jpg` |
+| מ.ס. אשדוד | לאומית | `fca.jpg` | `fca-ultras.jpg` | `fca-flag.jpg` | `fca-graffiti.jpg` |
+| כפר קאסם | לאומית | `kfq.jpg` | `kfq-ultras.jpg` | `kfq-flag.jpg` | `kfq-graffiti.jpg` |
+| קריית ים | לאומית | `kym.jpg` | `kym-ultras.jpg` | `kym-flag.jpg` | `kym-graffiti.jpg` |
+| הפועל עכו | לאומית | `hac.jpg` | `hac-ultras.jpg` | `hac-flag.jpg` | `hac-graffiti.jpg` |
+| הפועל עפולה | לאומית | `haf.jpg` | `haf-ultras.jpg` | `haf-flag.jpg` | `haf-graffiti.jpg` |
+| הפועל כפר סבא | לאומית | `hks.jpg` | `hks-ultras.jpg` | `hks-flag.jpg` | `hks-graffiti.jpg` |
+| הפועל כפר שלם | לאומית | `hkh.jpg` | `hkh-ultras.jpg` | `hkh-flag.jpg` | `hkh-graffiti.jpg` |
+| הפועל רעננה | לאומית | `hra.jpg` | `hra-ultras.jpg` | `hra-flag.jpg` | `hra-graffiti.jpg` |
+| הפועל ראשון לציון | לאומית | `hrl.jpg` | `hrl-ultras.jpg` | `hrl-flag.jpg` | `hrl-graffiti.jpg` |
+| עירוני מודיעין | לאומית | `imd.jpg` | `imd-ultras.jpg` | `imd-flag.jpg` | `imd-graffiti.jpg` |
+| מכבי אחי נצרת | לאומית | `man.jpg` | `man-ultras.jpg` | `man-flag.jpg` | `man-graffiti.jpg` |
+| מכבי בני ריינה | לאומית | `mbr.jpg` | `mbr-ultras.jpg` | `mbr-flag.jpg` | `mbr-graffiti.jpg` |
+| מכבי הרצליה | לאומית | `mhz.jpg` | `mhz-ultras.jpg` | `mhz-flag.jpg` | `mhz-graffiti.jpg` |
+| מכבי קריית גת | לאומית | `mkg.jpg` | `mkg-ultras.jpg` | `mkg-flag.jpg` | `mkg-graffiti.jpg` |
+| מכבי יפו | לאומית | `mjf.jpg` | `mjf-ultras.jpg` | `mjf-flag.jpg` | `mjf-graffiti.jpg` |
+
 ## דף קבוצה
 לחיצה על סמל קבוצה פותחת את הדף שלה (`#team/<id>`), ובתחתיתו שבלונות ארגון האוהדים. את העיצובים, השמות והתיאורים עורכים ב-`FAN_DESIGNS` בקובץ `app.js`.
 
