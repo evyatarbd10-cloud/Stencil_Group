@@ -187,6 +187,20 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 .5em; }
 .add-btn:active { transform: scale(.95); }
 .empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 1.1rem; }
 
+/* ---------- Catalog groups ---------- */
+.league-block + .league-block { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--line); }
+.league-block__title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+}
+.league-block__title::before { content: ""; width: 8px; height: 1.1em; border-radius: 4px; background: var(--accent); }
+.shop-group { margin-top: 28px; }
+.shop-group__title { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; margin: 0 0 16px; color: var(--ink); }
+.shop-group__title span {
+  font-size: .8rem; font-weight: 700; color: var(--accent);
+  background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.25); padding: 1px 10px; border-radius: 999px;
+}
+
 /* ---------- Card links ---------- */
 a.card__media { display: block; cursor: pointer; }
 .card__media svg { transition: transform .3s ease; }

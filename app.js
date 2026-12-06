@@ -111,9 +111,9 @@ function stencilSVG(team) {
    כדי להוסיף/לשנות: לערוך את FAN_DESIGNS
    ========================================================= */
 const FAN_DESIGNS = [
-  { id: "ultras", name: "סמל ארגון האוהדים", desc: "מגן משושה עם כיתוב ULTRAS – קלאסיקה ליציע." },
-  { id: "flag",   name: "דגל אוהדים",          desc: "דגל מתנופף עם קיצור הקבוצה – לקיר או לחולצה." },
-  { id: "graffiti", name: "גרפיטי שם הקבוצה",   desc: "שם הקבוצה בכתב רחוב עם טפטופי צבע." },
+  { id: "ultras", group: "orgs", name: "סמל ארגון האוהדים", desc: "מגן משושה עם כיתוב ULTRAS – קלאסיקה ליציע." },
+  { id: "flag",   group: "symbols", name: "דגל אוהדים",          desc: "דגל מתנופף עם קיצור הקבוצה – לקיר או לחולצה." },
+  { id: "graffiti", group: "symbols", name: "גרפיטי שם הקבוצה",   desc: "שם הקבוצה בכתב רחוב עם טפטופי צבע." },
 ];
 
 function svgWrap(team, uid, label, maskInner, paint) {
@@ -227,11 +227,31 @@ function renderGrid() {
     (!q || t.name.includes(q) || t.city.includes(q) || t.short.toLowerCase().includes(q))
   );
 
-  const designs = { all: ["crest", ...FAN_DESIGNS.map((d) => d.id)], crest: ["crest"], fans: FAN_DESIGNS.map((d) => d.id) }[filters.type];
-  const items = list.flatMap((t) => designs.map((d) => [t, d]));
-  $("#grid").innerHTML = items.map(([t, d], i) => cardHTML(t, d, Math.min(i, 12), { showTeam: true })).join("");
+  // סדר התצוגה: לכל ליגה – סמלי קבוצות, ארגוני אוהדים, סמלי אוהדים
+  const groups = [
+    { id: "crest",   title: "סמלי הקבוצות",  designs: ["crest"] },
+    { id: "orgs",    title: "ארגוני אוהדים", designs: FAN_DESIGNS.filter((d) => d.group === "orgs").map((d) => d.id) },
+    { id: "symbols", title: "סמלי אוהדים",   designs: FAN_DESIGNS.filter((d) => d.group === "symbols").map((d) => d.id) },
+  ].filter((g) => filters.type === "all" || filters.type === g.id);
 
-  $("#empty").hidden = list.length > 0;
+  let total = 0;
+  $("#catalog").innerHTML = Object.keys(LEAGUES).map((lg) => {
+    const teams = list.filter((t) => t.league === lg);
+    if (!teams.length) return "";
+    const blocks = groups.map((g) => {
+      // בכל קבוצת עיצובים: כל עיצוב לכל הקבוצות (כל הדגלים, אחר כך כל הגרפיטי)
+      const items = g.designs.flatMap((d) => teams.map((t) => [t, d]));
+      total += items.length;
+      return `
+        <div class="shop-group">
+          <h4 class="shop-group__title">${g.title} <span>${items.length}</span></h4>
+          <div class="grid">${items.map(([t, d], i) => cardHTML(t, d, Math.min(i, 8), { showTeam: true })).join("")}</div>
+        </div>`;
+    }).join("");
+    return `<section class="league-block"><h3 class="league-block__title">${LEAGUES[lg]}</h3>${blocks}</section>`;
+  }).join("");
+
+  $("#empty").hidden = total > 0;
 }
 
 document.addEventListener("click", (e) => {
