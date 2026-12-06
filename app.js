@@ -30,6 +30,8 @@ const teamHidden = (t) => !!SERVER.settings?.hiddenTeams.includes(t.id);
 const designHidden = (d) => !!SERVER.settings?.hiddenDesigns.includes(d);
 const soldOut = (t, d) => !!SERVER.settings && (SERVER.settings.soldOut.includes(t.id) || SERVER.settings.soldOut.includes(`${t.id}:${d}`));
 const tagOf = (t) => SERVER.settings ? SERVER.settings.tags[t.id] : t.tag;
+/* אחוז הנחה לשבלונה ספציפית (נקבע בעמוד המנהל) */
+const discountOf = (tid, d) => Number(SERVER.settings?.discounts?.[`${tid}:${d}`]) || 0;
 
 
 
@@ -172,7 +174,13 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const money = (n) => `₪${n.toLocaleString("he-IL")}`;
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const priceOf = (sizeId) => CONFIG.sizes.find((s) => s.id === sizeId).price;
+const basePrice = (sizeId) => CONFIG.sizes.find((s) => s.id === sizeId).price;
+/* מחיר לפריט אחרי הנחה (אם יש) – אותו חישוב כמו בשרת */
+const priceOf = (sizeId, tid, d) => Math.round(basePrice(sizeId) * (100 - discountOf(tid, d)) / 100);
+function priceHTML(t, design, sizeId = CONFIG.sizes[0].id) {
+  const pct = discountOf(t.id, design);
+  return pct ? `<s class="price__old">${money(basePrice(sizeId))}</s> ${money(priceOf(sizeId, t.id, design))}` : money(basePrice(sizeId));
+}
 
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("stencil-cart")) || []; } catch { cart = []; }
@@ -199,7 +207,7 @@ function cardHTML(t, design, i = 0, { showTeam = false } = {}) {
   return `
     <article class="card ${soldOut(t, design) ? "is-soldout" : ""}" data-id="${t.id}" data-design="${design}" style="animation-delay:${i * 40}ms">
       ${isCrest || showTeam ? `<a class="card__media" href="#team/${t.id}" aria-label="לכל השבלונות של ${t.name}">` : `<div class="card__media">`}
-        ${soldOut(t, design) ? `<span class="card__tag card__tag--out">אזל מהמלאי</span>` : isCrest && tagOf(t) ? `<span class="card__tag">${tagOf(t)}</span>` : ""}
+        ${soldOut(t, design) ? `<span class="card__tag card__tag--out">אזל מהמלאי</span>` : discountOf(t.id, design) ? `<span class="card__tag card__tag--sale">${discountOf(t.id, design)}%- הנחה</span>` : isCrest && tagOf(t) ? `<span class="card__tag">${tagOf(t)}</span>` : ""}
         ${productSVG(t, design)}
         ${isCrest || showTeam ? `<span class="card__more">לכל השבלונות ←</span>` : ""}
       ${isCrest || showTeam ? "</a>" : "</div>"}
@@ -213,7 +221,7 @@ function cardHTML(t, design, i = 0, { showTeam = false } = {}) {
         </div>` : ""}
         ${sizesHTML()}
         <div class="card__foot">
-          <span class="price">${money(CONFIG.sizes[0].price)}</span>
+          <span class="price">${priceHTML(t, design)}</span>
           ${soldOut(t, design) ? `<button class="add-btn" disabled>אזל</button>` : `<button class="add-btn">הוספה לעגלה</button>`}
         </div>
       </div>
@@ -274,7 +282,7 @@ document.addEventListener("click", (e) => {
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-checked", on);
     });
-    $(".price", card).textContent = money(priceOf(sizeBtn.dataset.size));
+    $(".price", card).innerHTML = priceHTML(teamById(card.dataset.id), card.dataset.design, sizeBtn.dataset.size);
     return;
   }
 
@@ -319,7 +327,7 @@ function addToCart(id, design, size) {
 }
 
 function totals() {
-  const subtotal = cart.reduce((s, i) => s + priceOf(i.size) * i.qty, 0);
+  const subtotal = cart.reduce((s, i) => s + priceOf(i.size, i.id, i.design) * i.qty, 0);
   const count = cart.reduce((s, i) => s + i.qty, 0);
   const shipping = count === 0 || count >= CONFIG.freeShippingFromItems ? 0 : CONFIG.shippingCost;
   return { subtotal, shipping, total: subtotal + shipping, count };
@@ -342,7 +350,7 @@ function renderCart() {
         <div class="line__img">${productSVG(t, i.design, `${t.id}-${i.design}-c${idx}`)}</div>
         <div>
           <div class="line__name">${productName(t, i.design)}</div>
-          <div class="line__meta">גודל ${i.size} · ${money(priceOf(i.size))}</div>
+          <div class="line__meta">גודל ${i.size} · ${money(priceOf(i.size, i.id, i.design))}${discountOf(i.id, i.design) ? ` (${discountOf(i.id, i.design)}%- הנחה)` : ""}</div>
           <div class="qty">
             <button data-act="inc" aria-label="הוסף">+</button>
             <span>${i.qty}</span>
@@ -350,7 +358,7 @@ function renderCart() {
           </div>
         </div>
         <div class="line__side">
-          <div class="line__price">${money(priceOf(i.size) * i.qty)}</div>
+          <div class="line__price">${money(priceOf(i.size, i.id, i.design) * i.qty)}</div>
           <button class="line__remove" data-act="del">הסרה</button>
         </div>
       </div>`;
@@ -408,7 +416,7 @@ $("#checkout").addEventListener("click", () => {
   if (SERVER.on) return showCheckout();
   const { subtotal, shipping, total } = totals();
   const lines = cart.map((i) => {
-    return `• ${productName(teamById(i.id), i.design)} – ${i.size} × ${i.qty} = ${money(priceOf(i.size) * i.qty)}`;
+    return `• ${productName(teamById(i.id), i.design)} – ${i.size} × ${i.qty} = ${money(priceOf(i.size, i.id, i.design) * i.qty)}`;
   });
   const msg = [
     "היי! אשמח להזמין שבלונות 🙌", "",
@@ -539,7 +547,7 @@ function renderTeamPage(t) {
           </div>
           ${sizesHTML()}
           <div class="card__foot">
-            <span class="price">${money(CONFIG.sizes[0].price)}</span>
+            <span class="price">${priceHTML(t, "crest")}</span>
             <button class="add-btn">הוספה לעגלה</button>
           </div>
         </div>

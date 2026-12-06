@@ -629,3 +629,11 @@ a.card__media:hover .card__more, a.card__media:focus-visible .card__more { opaci
   .admin__nav button.is-active span { display: inline; }
   .steps-bar { font-size: .7rem; }
 }
+
+/* ---------- הנחות לשבלונות ספציפיות ---------- */
+.card__tag--sale { background: #dc2626; color: #fff; }
+.price__old { font-size: .8em; font-weight: 500; color: var(--muted); margin-inline-end: 4px; }
+.table--teams th small { display: block; font-size: .72rem; font-weight: 500; color: var(--muted); }
+.cell-pair { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pct-input { font: inherit; width: 58px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; text-align: center; }
+.pct-input:focus, .tag-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -34,6 +34,7 @@ const EMPTY_DB = () => ({
     soldOut: [],       // "teamId" (כל השבלונות של הקבוצה) או "teamId:design"
     hiddenDesigns: [], // עיצובי אוהדים שלא מוצגים
     tags: {},          // teamId -> תגית ("רב מכר", "חדש"...)
+    discounts: {},     // "teamId:design" -> אחוז הנחה (1-90)
   },
 });
 
@@ -179,7 +180,7 @@ function publicSettings() {
   return {
     price: s.price, customPrice: s.customPrice, shippingCost: s.shippingCost,
     freeShippingFromItems: s.freeShippingFromItems,
-    hiddenTeams: s.hiddenTeams, soldOut: s.soldOut, hiddenDesigns: s.hiddenDesigns, tags: s.tags,
+    hiddenTeams: s.hiddenTeams, soldOut: s.soldOut, hiddenDesigns: s.hiddenDesigns, tags: s.tags, discounts: s.discounts,
   };
 }
 function isAvailable(teamId, design) {
@@ -187,6 +188,8 @@ function isAvailable(teamId, design) {
   return !s.hiddenTeams.includes(teamId) && !s.hiddenDesigns.includes(design)
     && !s.soldOut.includes(teamId) && !s.soldOut.includes(`${teamId}:${design}`);
 }
+function discountOf(teamId, design) { return Number(db.settings.discounts[`${teamId}:${design}`]) || 0; }
+function unitPrice(teamId, design) { return Math.round(db.settings.price * (100 - discountOf(teamId, design)) / 100); }
 function productName(team, design) {
   if (design === "crest") return team.name;
   const d = CATALOG.FAN_DESIGNS.find((x) => x.id === design);
@@ -201,7 +204,7 @@ function buildOrder(body, customer) {
     if (!team || !CATALOG.DESIGN_IDS.includes(raw.design) || !CATALOG.SIZES.some((s) => s.id === raw.size)) continue;
     if (!(qty >= 1 && qty <= 99)) continue;
     if (!isAvailable(team.id, raw.design)) return { error: `${productName(team, raw.design)} אזלה מהמלאי` };
-    items.push({ teamId: team.id, design: raw.design, size: raw.size, qty, unitPrice: db.settings.price, name: productName(team, raw.design) });
+    items.push({ teamId: team.id, design: raw.design, size: raw.size, qty, unitPrice: unitPrice(team.id, raw.design), discount: discountOf(team.id, raw.design), name: productName(team, raw.design) });
   }
   if (!items.length) return { error: "העגלה ריקה" };
 
@@ -410,6 +413,15 @@ async function api(req, res, url) {
         if (b.tags && typeof b.tags === "object") {
           s.tags = {};
           for (const [id, tag] of Object.entries(b.tags)) if (teamIds.has(id) && str(tag, 20)) s.tags[id] = str(tag, 20);
+        }
+        if (b.discounts && typeof b.discounts === "object") {
+          s.discounts = {};
+          for (const [k, v] of Object.entries(b.discounts)) {
+            const [t, d] = String(k).split(":"), n = num(v, 0, 90);
+            if (!teamIds.has(t) || !CATALOG.DESIGN_IDS.includes(d)) continue;
+            if (n === null) return fail(res, 400, "אחוז הנחה חייב להיות בין 0 ל-90");
+            if (n > 0) s.discounts[`${t}:${d}`] = n;
+          }
         }
         save();
         return json(res, 200, s);
