@@ -36,7 +36,7 @@ const TEAMS = [
 function shade(hex) {
   // רקע עדין מתוך הצבע הראשי
   const n = parseInt(hex.slice(1), 16);
-  const mix = (c) => Math.round(c + (255 - c) * 0.88);
+  const mix = (c) => Math.round(c * 0.14 + 22);
   return `rgb(${mix(n >> 16)},${mix((n >> 8) & 255)},${mix(n & 255)})`;
 }
 
@@ -58,7 +58,7 @@ function shapePath(shape) {
 function stencilSVG(team) {
   const [c1, c2] = team.colors;
   // הצבע של ה"צבע המרוסס" – אם הצבע הראשי בהיר מדי, משתמשים במשני
-  const ink = isLight(c1) && !isLight(c2) ? c2 : c1;
+  const ink = c1; // רקע כהה – הצבע הראשי תמיד בולט
   const bg = shade(c1);
   const uid = team.id;
   const fs = { star: { size: 24, y: 116 }, diamond: { size: 34, y: 112 } }[team.shape] || { size: 40, y: 114 };
@@ -315,6 +315,11 @@ $$("#nav a").forEach((a) => a.addEventListener("click", () => {
   const t = TEAMS.find((x) => x.id === id);
   $(`#heroCard${i + 1}`).innerHTML = stencilSVG({ ...t, id: t.id + "-hero" });
 });
+
+/* סרטון – מוצג רק אם הקובץ קיים */
+const promo = $("#promoVideo");
+promo.addEventListener("loadeddata", () => $("#videoBox").classList.add("has-video"));
+promo.addEventListener("error", () => promo.removeAttribute("src"));
 
 $("#waContact").href = `https://wa.me/${CONFIG.whatsapp}`;
 $("#year").textContent = new Date().getFullYear();

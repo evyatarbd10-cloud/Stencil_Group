@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>סטנסיל גרופ | שבלונות של קבוצות כדורגל ישראליות</title>
   <meta name="description" content="שבלונות איכותיות של קבוצות הכדורגל הישראליות – לקירות, חולצות, דגלים ותפאורת יציע. משלוח לכל הארץ." />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0a0a0a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -21,7 +21,7 @@
 
       <nav class="nav" id="nav">
         <a href="#shop">חנות</a>
-        <a href="#how">איך זה עובד</a>
+        <a href="#video">סרטון</a>
         <a href="#faq">שאלות נפוצות</a>
         <a href="#contact">צור קשר</a>
       </nav>
@@ -48,7 +48,7 @@
           <p>שבלונות חתוכות בלייזר לקיר בחדר, לחולצה, לדגל או לכרזה ביציע. פשוט מניחים, מרססים – ומקבלים תוצאה של מקצוענים.</p>
           <div class="hero__cta">
             <a href="#shop" class="btn btn--primary">לכל השבלונות</a>
-            <a href="#how" class="btn btn--ghost">איך זה עובד?</a>
+            <a href="#video" class="btn btn--ghost">▶ צפו בסרטון</a>
           </div>
           <ul class="hero__perks">
             <li>🚚 משלוח חינם מעל ₪199</li>
@@ -91,28 +91,22 @@
       </div>
     </section>
 
-    <!-- HOW -->
-    <section class="section section--alt" id="how">
+    <!-- VIDEO -->
+    <section class="section section--alt" id="video">
       <div class="container">
         <div class="section__head">
-          <h2>איך זה עובד</h2>
-          <p>שלושה צעדים ויש לכם יצירה של אוהד אמיתי.</p>
+          <h2>רואים את זה בפעולה</h2>
+          <p>ככה שבלונה הופכת קיר רגיל לקיר של אוהדים.</p>
         </div>
-        <div class="steps">
-          <div class="step">
-            <div class="step__num">1</div>
-            <h3>מצמידים</h3>
-            <p>מקבעים את השבלונה עם מסקינטייפ על הקיר, הבד או הקרטון.</p>
-          </div>
-          <div class="step">
-            <div class="step__num">2</div>
-            <h3>מרססים</h3>
-            <p>ספריי או רולר בצבעי הקבוצה, בשכבות דקות ומרחק של כ-20 ס"מ.</p>
-          </div>
-          <div class="step">
-            <div class="step__num">3</div>
-            <h3>מקלפים</h3>
-            <p>מסירים בעדינות, שוטפים את השבלונה – והיא מוכנה לפעם הבאה.</p>
+        <!-- להחלפת הסרטון: שימו את הקובץ ב-assets/video.mp4 -->
+        <div class="video" id="videoBox">
+          <video id="promoVideo" src="assets/video.mp4" poster="" controls playsinline muted loop preload="metadata"></video>
+          <div class="video__placeholder">
+            <div class="video__play">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <strong>כאן יופיע סרטון ה-AI</strong>
+            <span>בקרוב 🎬</span>
           </div>
         </div>
       </div>
