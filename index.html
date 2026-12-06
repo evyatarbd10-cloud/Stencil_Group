@@ -56,10 +56,16 @@
             <li>✂️ חיתוך לייזר מדויק</li>
           </ul>
         </div>
-        <div class="hero__art" aria-hidden="true">
-          <div class="hero__card hero__card--1" id="heroCard1"></div>
-          <div class="hero__card hero__card--2" id="heroCard2"></div>
-          <div class="hero__card hero__card--3" id="heroCard3"></div>
+        <!-- סרטוני AI – הקבצים מוגדרים ב-CONFIG.heroVideos בקובץ app.js -->
+        <div class="hero__video video" id="heroVideoBox">
+          <video id="heroVideo" muted playsinline autoplay preload="auto"></video>
+          <div class="video__placeholder">
+            <div class="video__play">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <strong>כאן יופיעו סרטוני ה-AI</strong>
+            <span>בקרוב 🎬</span>
+          </div>
         </div>
       </div>
     </section>

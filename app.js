@@ -4,6 +4,8 @@
 const CONFIG = {
   whatsapp: "972500000000", // מספר בפורמט בינלאומי, בלי + ובלי 0 בהתחלה
   freeShippingFrom: 199,
+  // סרטוני AI לראש הדף – לשים את הקבצים בתיקיית assets
+  heroVideos: ["assets/hero-1.mp4", "assets/hero-2.mp4", "assets/hero-3.mp4"],
   shippingCost: 25,
   sizes: [
     { id: "A4", label: "A4", dims: "21×30 ס\"מ", price: 39 },
@@ -474,11 +476,24 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 
-/* כרטיסי ה-Hero */
-["mta", "hbs", "mhf"].forEach((id, i) => {
-  const t = TEAMS.find((x) => x.id === id);
-  $(`#heroCard${i + 1}`).innerHTML = stencilSVG({ ...t, id: t.id + "-hero" });
-});
+/* סרטוני AI בראש הדף – מתנגנים אחד אחרי השני בלולאה.
+   קבצים שלא קיימים מדולגים; אם אין אף אחד – מוצג מקום שמור */
+function playlist(video, box, files) {
+  let i = 0, fails = 0;
+  const load = () => { video.src = files[i]; };
+  video.addEventListener("error", () => {
+    if (++fails >= files.length) return video.removeAttribute("src");
+    i = (i + 1) % files.length; load();
+  });
+  video.addEventListener("loadeddata", () => {
+    fails = 0;
+    box.classList.add("has-video");
+    video.play().catch(() => {});
+  });
+  video.addEventListener("ended", () => { i = (i + 1) % files.length; load(); });
+  if (files.length) load();
+}
+playlist($("#heroVideo"), $("#heroVideoBox"), CONFIG.heroVideos);
 
 /* סרטון – מוצג רק אם הקובץ קיים */
 const promo = $("#promoVideo");
