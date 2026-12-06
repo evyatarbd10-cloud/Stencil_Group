@@ -542,7 +542,7 @@ function renderTeamPage(t) {
         </div>
       </section>
     </div>`;
-  document.title = `${t.name} | שבלונות – סטנסיל גרופ`;
+  document.title = `${t.name} | שבלונות זהב`;
 }
 
 const HOME_TITLE = document.title;

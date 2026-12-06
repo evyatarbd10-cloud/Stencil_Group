@@ -66,12 +66,14 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 .5em; }
 }
 .header__inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .logo { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; }
-.logo__mark {
-  width: 36px; height: 36px; border-radius: 10px;
-  background: var(--accent); color: #0a0a0a;
-  display: grid; place-items: center; font-weight: 900;
+.logo__img {
+  width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(250,204,21,.45), 0 0 18px rgba(250,204,21,.25);
+  transition: transform .3s ease;
 }
-.logo__text b { color: var(--brand); font-weight: 900; }
+.logo:hover .logo__img { transform: rotate(-8deg) scale(1.05); }
+.logo__text { font-weight: 500; }
+.logo__text b { color: var(--accent); font-weight: 900; margin-inline-start: 4px; }
 .nav { display: flex; gap: 28px; font-weight: 500; }
 .nav a { color: var(--muted); transition: color .2s; }
 .nav a:hover { color: var(--ink); }
@@ -372,6 +374,7 @@ a.card__media:hover .card__more, a.card__media:focus-visible .card__more { opaci
 
 @media (max-width: 760px) {
   :root { --header-h: 60px; }
+  .logo__img { width: 44px; height: 44px; }
   .menu-btn { display: flex; align-items: center; justify-content: center; }
   .nav {
     position: fixed; top: var(--header-h); inset-inline: 0;
