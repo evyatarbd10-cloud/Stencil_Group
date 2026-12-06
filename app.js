@@ -2,7 +2,7 @@
    הגדרות – לעדכן כאן מספר וואטסאפ, מחירים ומשלוח
    ========================================================= */
 const CONFIG = {
-  whatsapp: "972500000000", // מספר בפורמט בינלאומי, בלי + ובלי 0 בהתחלה
+  whatsapp: "972528232304", // מספר בפורמט בינלאומי, בלי + ובלי 0 בהתחלה
   freeShippingFromItems: 3, // משלוח חינם מכמות זו של שבלונות
   customPrice: 110, // מחיר עיצוב אישי
   // סרטוני AI לראש הדף – לשים את הקבצים בתיקיית assets
@@ -348,18 +348,8 @@ uploadBox.addEventListener("drop", (e) => { e.preventDefault(); setCustomFile(e.
 /* שליחה: פתיחת שיחה ישירה בוואטסאפ עם ההודעה; את התמונה הלקוח מצרף בצ'אט */
 $("#customForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const { file, size, team } = customState;
-  if (!file) { toast("צרפו תמונה לעיצוב 📷"); return uploadBox.scrollIntoView({ block: "center" }); }
-  const notes = $("#cNotes").value.trim();
-  const msg = [
-    "היי! אשמח להזמין שבלונה בעיצוב אישי ✏️", "",
-    team ? `קבוצה: ${team.name}` : null,
-    `גודל: ${size}`,
-    `מחיר: ${money(CONFIG.customPrice)}`,
-    notes ? `הערות: ${notes}` : null,
-    "", "📷 מצרף/ת תמונה:",
-  ].filter((line) => line !== null).join("\n");
-
+  if (!customState.file) { toast("צרפו תמונה לעיצוב 📷"); return uploadBox.scrollIntoView({ block: "center" }); }
+  const msg = "מעוניין בעיצוב אישי";
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
   toast("נפתחה שיחה בוואטסאפ – צרפו שם את התמונה 📎", 4000);
 });
