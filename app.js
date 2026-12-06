@@ -545,8 +545,7 @@ function renderTeamPage(t) {
             <h3>רוצים עיצוב מיוחד לארגון?</h3>
             <p class="muted">שם הארגון, שיר יציע או תאריך היסטורי – נכין שבלונה בהתאמה אישית.</p>
           </div>
-          <a class="btn btn--primary" target="_blank" rel="noopener"
-             href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`היי! אשמח לעיצוב אישי לשבלונה של ${t.name} 🙌`)}">💬 לעיצוב אישי</a>
+          <a class="btn btn--primary" href="#custom/${t.id}">✏️ לעיצוב אישי</a>
         </div>
       </section>
 
@@ -572,11 +571,28 @@ function route() {
     window.scrollTo(0, 0);
   } else {
     document.title = HOME_TITLE;
+    const custom = location.hash.match(/^#custom(?:\/(\w+))?/);
+    if (custom) return openCustom(custom[1]);
     const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
   }
 }
 window.addEventListener("hashchange", route);
+
+/* פתיחת חלונית העיצוב האישי בדף הבית (#custom או #custom/<קבוצה>) */
+function openCustom(teamId) {
+  const chip = $('.chip[data-type="custom"]');
+  $$(".chip", chip.parentElement).forEach((c) => c.classList.toggle("is-active", c === chip));
+  filters.type = "custom";
+  renderGrid();
+  const t = teamById(teamId);
+  if (t) {
+    $("#cTeam").value = t.id;
+    $("#cColor").value = t.colors[0];
+    renderCustomPreview();
+  }
+  $("#shop").scrollIntoView();
+}
 
 /* סרטוני AI בראש הדף – מתנגנים אחד אחרי השני בלולאה.
    קבצים שלא קיימים מדולגים; אם אין אף אחד – מוצג מקום שמור */
