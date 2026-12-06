@@ -315,59 +315,59 @@ $("#search").addEventListener("input", (e) => {
 /* =========================================================
    עיצוב אישי
    ========================================================= */
-const customState = { shape: "shield", size: CONFIG.sizes[0].id };
-const esc = (str) => str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const customState = { size: CONFIG.sizes[0].id, file: null, team: null };
 
-$("#cTeam").innerHTML += Object.entries(LEAGUES).map(([lg, name]) =>
-  `<optgroup label="${name}">${TEAMS.filter((t) => t.league === lg).map((t) => `<option value="${t.id}">${t.name}</option>`).join("")}</optgroup>`
-).join("");
 $("#cSize").innerHTML = CONFIG.sizes.map((s, j) =>
   `<button type="button" class="size ${j === 0 ? "is-active" : ""}" data-size="${s.id}">${s.label}<small>${s.dims}</small></button>`).join("");
-
-function renderCustomPreview() {
-  const text = $("#cText").value.trim() || "FANS";
-  $("#customArt").innerHTML = stencilSVG({
-    id: "custom", name: "עיצוב אישי", short: esc(text),
-    colors: [$("#cColor").value, "#ffffff"], shape: customState.shape,
-  });
-}
-
-$("#cText").addEventListener("input", renderCustomPreview);
-$("#cColor").addEventListener("input", renderCustomPreview);
-$("#cTeam").addEventListener("change", (e) => {
-  const t = teamById(e.target.value);
-  if (t) $("#cColor").value = t.colors[0];
-  renderCustomPreview();
-});
-$("#cShape").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  $$("#cShape button").forEach((x) => x.classList.toggle("is-active", x === b));
-  customState.shape = b.dataset.shape;
-  renderCustomPreview();
-});
 $("#cSize").addEventListener("click", (e) => {
   const b = e.target.closest(".size"); if (!b) return;
   $$("#cSize .size").forEach((x) => x.classList.toggle("is-active", x === b));
   customState.size = b.dataset.size;
 });
-$("#customForm").addEventListener("submit", (e) => {
+
+/* צירוף תמונה */
+function setCustomFile(file) {
+  if (file && !file.type.startsWith("image/")) return toast("אפשר לצרף רק קובץ תמונה");
+  customState.file = file || null;
+  const img = $("#cPreviewImg");
+  if (img.src) URL.revokeObjectURL(img.src);
+  if (file) img.src = URL.createObjectURL(file); else img.removeAttribute("src");
+  img.hidden = !file;
+  $("#uploadEmpty").hidden = !!file;
+  $("#cClearImg").hidden = !file;
+  $("#uploadBox").classList.toggle("has-file", !!file);
+  $("#cFileName").textContent = file ? file.name : "בחירת תמונה";
+}
+$("#cFile").addEventListener("change", (e) => setCustomFile(e.target.files[0]));
+$("#cClearImg").addEventListener("click", () => { $("#cFile").value = ""; setCustomFile(null); });
+const uploadBox = $("#uploadBox");
+["dragenter", "dragover"].forEach((ev) => uploadBox.addEventListener(ev, (e) => { e.preventDefault(); uploadBox.classList.add("is-drag"); }));
+["dragleave", "drop"].forEach((ev) => uploadBox.addEventListener(ev, () => uploadBox.classList.remove("is-drag")));
+uploadBox.addEventListener("drop", (e) => { e.preventDefault(); setCustomFile(e.dataTransfer.files[0]); });
+
+/* שליחה: בטלפון – שיתוף ישיר לוואטסאפ עם התמונה; במחשב – פתיחת וואטסאפ והתמונה מצורפת ידנית */
+$("#customForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const team = teamById($("#cTeam").value);
-  const shapes = { shield: "מגן", circle: "עיגול", star: "כוכב", diamond: "יהלום" };
+  const { file, size, team } = customState;
+  if (!file) { toast("צרפו תמונה לעיצוב 📷"); return uploadBox.scrollIntoView({ block: "center" }); }
+  const notes = $("#cNotes").value.trim();
   const msg = [
     "היי! אשמח להזמין שבלונה בעיצוב אישי ✏️", "",
-    `טקסט: ${$("#cText").value.trim()}`,
-    `קבוצה: ${team ? team.name : "ללא"}`,
-    `צבע: ${$("#cColor").value}`,
-    `צורה: ${shapes[customState.shape]}`,
-    `גודל: ${customState.size}`,
+    team ? `קבוצה: ${team.name}` : null,
+    `גודל: ${size}`,
     `מחיר: ${money(CONFIG.customPrice)}`,
-    $("#cNotes").value.trim() ? `הערות: ${$("#cNotes").value.trim()}` : null,
+    notes ? `הערות: ${notes}` : null,
+    "", "📷 התמונה מצורפת",
   ].filter((line) => line !== null).join("\n");
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: msg }); return; }
+    catch (err) { if (err.name === "AbortError") return; }
+  }
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  toast("נפתח וואטסאפ – צרפו שם את התמונה 📎");
 });
 $("#customPrice").textContent = money(CONFIG.customPrice);
-renderCustomPreview();
 
 /* =========================================================
    עגלה
@@ -585,12 +585,7 @@ function openCustom(teamId) {
   $$(".chip", chip.parentElement).forEach((c) => c.classList.toggle("is-active", c === chip));
   filters.type = "custom";
   renderGrid();
-  const t = teamById(teamId);
-  if (t) {
-    $("#cTeam").value = t.id;
-    $("#cColor").value = t.colors[0];
-    renderCustomPreview();
-  }
+  customState.team = teamById(teamId) || null;
   $("#shop").scrollIntoView();
 }
 
