@@ -3,11 +3,11 @@
    ========================================================= */
 const CONFIG = {
   whatsapp: "972500000000", // מספר בפורמט בינלאומי, בלי + ובלי 0 בהתחלה
-  freeShippingFrom: 199,
+  freeShippingFromItems: 3, // משלוח חינם מכמות זו של שבלונות
   customPrice: 110, // מחיר עיצוב אישי
   // סרטוני AI לראש הדף – לשים את הקבצים בתיקיית assets
   heroVideos: ["assets/hero-1.mp4", "assets/hero-2.mp4", "assets/hero-3.mp4"],
-  shippingCost: 25,
+  shippingCost: 40,
   sizes: [
     { id: "A4", label: "A4", dims: "21×30 ס\"מ", price: 90 },
     { id: "A3", label: "A3", dims: "30×42 ס\"מ", price: 90 },
@@ -369,8 +369,9 @@ function addToCart(id, design, size) {
 
 function totals() {
   const subtotal = cart.reduce((s, i) => s + priceOf(i.size) * i.qty, 0);
-  const shipping = subtotal === 0 || subtotal >= CONFIG.freeShippingFrom ? 0 : CONFIG.shippingCost;
-  return { subtotal, shipping, total: subtotal + shipping };
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const shipping = count === 0 || count >= CONFIG.freeShippingFromItems ? 0 : CONFIG.shippingCost;
+  return { subtotal, shipping, total: subtotal + shipping, count };
 }
 
 function renderCart() {
@@ -406,11 +407,12 @@ function renderCart() {
   }
 
   const { subtotal, shipping, total } = totals();
-  const left = CONFIG.freeShippingFrom - subtotal;
-  $("#shipText").textContent = subtotal === 0
-    ? `משלוח חינם בהזמנה מעל ${money(CONFIG.freeShippingFrom)}`
-    : left > 0 ? `עוד ${money(left)} למשלוח חינם 🚚` : "מגיע לכם משלוח חינם! 🎉";
-  $("#shipFill").style.width = `${Math.min(100, (subtotal / CONFIG.freeShippingFrom) * 100)}%`;
+  const need = CONFIG.freeShippingFromItems;
+  const left = need - count;
+  $("#shipText").textContent = count === 0
+    ? `משלוח חינם בהזמנה של ${need} שבלונות ומעלה`
+    : left > 0 ? `עוד ${left === 1 ? "שבלונה אחת" : `${left} שבלונות`} למשלוח חינם 🚚` : "מגיע לכם משלוח חינם! 🎉";
+  $("#shipFill").style.width = `${Math.min(100, (count / need) * 100)}%`;
   $("#shipCost").textContent = shipping ? money(shipping) : "חינם";
   $("#cartTotal").textContent = money(total);
   $("#checkout").disabled = !cart.length;

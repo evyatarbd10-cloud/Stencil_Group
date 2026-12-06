@@ -16,6 +16,6 @@
 ## עריכה מהירה (`app.js`)
 - `CONFIG.whatsapp` – מספר הוואטסאפ לקבלת הזמנות (כרגע מספר דמה).
 - `CONFIG.sizes` – גדלים ומחירים.
-- `CONFIG.freeShippingFrom` / `shippingCost` – משלוח.
+- `CONFIG.freeShippingFromItems` / `shippingCost` – משלוח חינם מ-3 שבלונות, אחרת ₪40.
 - `TEAMS` – רשימת הקבוצות, צבעים, צורה ותגית ("רב מכר", "חדש").
 - אימייל ליצירת קשר: ב-`index.html` (`hello@example.com`).
